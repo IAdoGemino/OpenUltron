@@ -5,7 +5,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
 // ------------------------------------------------------------------- remember
-const MEMORY = 'ultron.phone.memory';
+const MEMORY = 'Gemino.phone.memory';
 const load = (): string[] => {
   try {
     const kept = JSON.parse(localStorage.getItem(MEMORY) || '[]');
@@ -16,12 +16,12 @@ const load = (): string[] => {
 };
 const save = (items: string[]) => localStorage.setItem(MEMORY, JSON.stringify(items.slice(-50)));
 const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-// What Ultron remembers goes to your AI with each question, so these never get in.
+// What Gemino remembers goes to your AI with each question, so these never get in.
 const SECRET = /\b(passwords?|passcode|pin|otp|cvv|card number)\b|पासवर्ड|पिन|(?:\d[ -]?){12,}/iu;
 
 /** "Remember that …", "what do you remember", "forget …": done here, no AI. Null when it is something else. */
 export function memoryCommand(said: string): string | null {
-  const text = said.trim().replace(/^(?:(?:hey|ok|okay)\s+)?(?:ultron[\s,.!]+)?(?:please\s+)?/i, '').replace(/[\s.!?]+$/, '');
+  const text = said.trim().replace(/^(?:(?:hey|ok|okay)\s+)?(?:Gemino[\s,.!]+)?(?:please\s+)?/i, '').replace(/[\s.!?]+$/, '');
   const items = load();
   let m = text.match(/^remember (?:that |this:? )?(.{3,200})$/i);
   if (m && !/^(?:me|when|how|the time|what|who|where|it|this|that)\b/i.test(m[1])) {
@@ -81,7 +81,7 @@ const HOURS = [
 
 /** What has to be looked up for this question, or null when the AI can answer from what it knows. */
 export function wants(said: string): Want | null {
-  const text = said.trim().replace(/^(?:(?:hey|ok|okay)\s+)?(?:ultron[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/i, '').replace(/[\s.!?]+$/, '');
+  const text = said.trim().replace(/^(?:(?:hey|ok|okay)\s+)?(?:Gemino[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/i, '').replace(/[\s.!?]+$/, '');
   if (/\b(?:weather|forecast|temperature outside)\b|\b(?:will it|is it going to|is it) rain(?:ing)?\b|मौसम/iu.test(text)) {
     const place = text.match(/\b(?:in|for|at) (?!(?:the )?(?:morning|evening|afternoon|weekend|next|today|tomorrow|tonight)\b)([\p{L}\p{M} .'-]{2,50}?)(?= (?:today|tomorrow|tonight|now|right now|this|next|on)\b|$)/iu);
     return { kind: 'weather', query: place ? place[1].trim() : '' };
@@ -122,7 +122,7 @@ export const readNews = (xml: string): string[] =>
   });
 
 export const SKY: Record<number, string> = { 0: 'clear', 1: 'mainly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 48: 'fog', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 71: 'light snow', 73: 'snow', 75: 'heavy snow', 80: 'showers', 81: 'showers', 82: 'heavy showers', 95: 'thunderstorm', 96: 'thunderstorm with hail', 99: 'thunderstorm with hail' };
-const CITY = 'ultron.phone.city';
+const CITY = 'Gemino.phone.city';
 
 /** The weather in a city, or in the last one asked about. Null when there is no such place; '' when no city is known yet. */
 export async function forecast(place: string, signal: AbortSignal) {
