@@ -54,10 +54,10 @@ const INSTAGRAM = 'mrashwathama';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 type Look = 'orb' | 'humanoid';
-type Line = { role: 'user' | 'Gemino' | 'system'; text: string; meta?: string };
+type Line = { role: 'user' | 'Gemino' | 'SYSTEM'; text: string; meta?: string };
 
 const ACCENTS = {
-  Gemino: { label: 'Gemino red', c: '#ff2a1f' },
+  Gemino: { label: 'Gemino blue', c: '#2f9bff' },
   neon: { label: 'Neon blue', c: '#2f9bff' },
   arc: { label: 'Arc cyan', c: '#3ee6ff' },
   crimson: { label: 'Crimson', c: '#ff4d5e' },
@@ -105,7 +105,7 @@ export type Settings = {
 const DEFAULTS: Settings = {
   accent: 'Gemino',
   ears: 'browser',
-  lang: 'en-IN',
+  lang: 'pt-BR',
   engine: 'Gemino',
   browserVoice: '',
   kokoroVoice: 'bm_george',
@@ -123,7 +123,7 @@ const DEFAULTS: Settings = {
   orb: 'neural',
 };
 
-const LOCAL_MODEL = 'qwen3.5:2b'; // "Local only" in the settings; localModel() has the real name
+const LOCAL_MODEL = 'qwen3.5:2b'; // "Somente local" in the settings; localModel() has the real name
 const ONSET_MS = 120;
 const MAX_UTTERANCE_MS = 20000;
 const DRAFT_MS = 300; // this quiet: start writing the sentence down
@@ -164,7 +164,7 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('Gemino.settings') || '{}');
     // Gemino -> Gemino: move old saved settings onto Gemino's voice and colour once.
-    if (saved.Gemino !== 2) Object.assign(saved, { Gemino: 2, engine: 'Gemino', accent: 'Gemino' });
+    if (saved.Gemino !== 3) Object.assign(saved, { Gemino: 3, engine: 'Gemino', accent: 'Gemino', lang: 'pt-BR' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
@@ -313,9 +313,9 @@ export function UltronPage() {
   const closeSupportRef = useRef(closeSupport);
   closeSupportRef.current = closeSupport;
   const voiceSetupSeen = useRef(-1); // -1: not polled yet
-  // Vision mode: the webcam fills the screen and each question carries one frame.
+  // MODO VISÃO: the webcam fills the screen and each question carries one frame.
   const [vision, setVision] = useState(false);
-  // Pilot mode: Gemino drives the PC; the server owns it, so this only mirrors and switches it.
+  // MODO PILOTO: Gemino drives the PC; the server owns it, so this only mirrors and switches it.
   const [pilot, setPilot] = useState('');
   // On a phone, Pilot works in other apps (lib/pilot.ts). It asks for support at every switch-on.
   const [flying, setFlying] = useState(false);
@@ -409,7 +409,7 @@ export function UltronPage() {
       setChats(change());
       return true;
     } catch {
-      setLog((l) => [...l, { role: 'system', text: 'This phone has no room left for chats, so this isn’t saved. Delete an old chat first.' }]);
+      setLog((l) => [...l, { role: 'SYSTEM', text: 'This phone has no room left for chats, so this isn’t saved. Delete an old chat first.' }]);
       return false;
     }
   }, []);
@@ -887,7 +887,7 @@ export function UltronPage() {
           ? isOwnerVoice(ring, from, ring.pos - ring.rate * (settingsRef.current.pauseMs / 1000 - 0.3))
           : checkNoAudio();
       void check.then((v) =>
-        v.owner ? heardRef.current(said) : setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v) }]),
+        v.owner ? heardRef.current(said) : setLog((l) => [...l, { role: 'SYSTEM', text: ignoredNote(said, v) }]),
       );
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -922,7 +922,7 @@ export function UltronPage() {
     r.onerror = (e: any) => {
       console.warn('[Gemino] speech recognition error:', e.error, e.message);
       if (!['no-speech', 'aborted'].includes(e.error)) {
-        setLog((l) => [...l, { role: 'system', text: `Speech recognition: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
+        setLog((l) => [...l, { role: 'SYSTEM', text: `Speech recognition: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
       }
       if (e.error === 'network' && ++netErrRef.current < 3) {
         retryMs = 1000; // internet blip: retry the browser recognizer first
@@ -930,7 +930,7 @@ export function UltronPage() {
       }
       if (['not-allowed', 'service-not-allowed', 'network', 'language-not-supported'].includes(e.error)) {
         failed = true;
-        setLog((l) => [...l, { role: 'system', text: `Browser speech recognition unavailable (${e.error}); using local Whisper.` }]);
+        setLog((l) => [...l, { role: 'SYSTEM', text: `Browser speech recognition unavailable (${e.error}); using local Whisper.` }]);
         setSettings((s) => ({ ...s, ears: 'whisper' }));
         settingsRef.current = { ...settingsRef.current, ears: 'whisper' };
       }
@@ -977,14 +977,14 @@ export function UltronPage() {
           // The phone's recognizer gives no audio to check: refused while a yes is pending (#81).
           void checkNoAudio().then((v) => {
             if (v.owner) return heardRef.current(said);
-            setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v) }]);
+            setLog((l) => [...l, { role: 'SYSTEM', text: ignoredNote(said, v) }]);
             resumeRef.current();
           });
         },
         (e) => {
           phoneEarsRef.current = false;
           go('idle');
-          setLog((l) => [...l, { role: 'system', text: `Microphone: ${(e as Error)?.message ?? e}` }]);
+          setLog((l) => [...l, { role: 'SYSTEM', text: `Microphone: ${(e as Error)?.message ?? e}` }]);
         },
       );
       return;
@@ -1141,7 +1141,7 @@ export function UltronPage() {
       const back = !onWebPhone() || isSynced() || (await relink());
       if (runId !== runIdRef.current) return;
       if (!back) {
-        say({ role: 'system', text: loadLink().key ? 'Your PC isn’t answering. Check that it is on, Gemino is running, and Tailscale is connected on both.' : 'Link your PC first: Settings, Your PC.' });
+        say({ role: 'SYSTEM', text: loadLink().key ? 'Your PC isn’t answering. Check that it is on, Gemino is running, and Tailscale is connected on both.' : 'Link your PC first: Settings, Your PC.' });
         abortRef.current = null;
         return resume();
       }
@@ -1174,7 +1174,7 @@ export function UltronPage() {
       const looked = onNativePhone() && !isSynced() ? (visionRef.current ? '' : HANDS_NOTE) + memoryNote() + (await facts(text, abort.signal)) : '';
       if (runId !== runIdRef.current) return;
       const language = replyIn(text, s.lang);
-      const messages = [{ role: 'system', content: systemPrompt(s) + looked + language }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
+      const messages = [{ role: 'SYSTEM', content: systemPrompt(s) + looked + language }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
 
       // Sentences are voiced as soon as they complete, in order, so speech
       // starts long before the whole reply has been generated.
@@ -1227,7 +1227,7 @@ export function UltronPage() {
           ? [['/v1/chat/completions', body, authHeaders()]]
           : [
               // reasoning_effort none: Nemotron otherwise "thinks" silently first
-              // (~1.7s vs 0.6s to first word); every combo model accepts it.
+              // (~1.7s vs 0.6s até a primeira palavra); every combo model accepts it.
               ['/omni/v1/chat/completions', { ...body, model: import.meta.env.VITE_ULTRON_CLOUD_MODEL || 'Gemino-free', reasoning_effort: 'none' }, {}],
               // ponytail: local fallback only if the cloud fails before the first token.
               ['/v1/chat/completions', { ...body, model: LOCAL_MODEL }, authHeaders()],
@@ -1239,7 +1239,7 @@ export function UltronPage() {
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
         historyRef.current.pop();
-        say({ role: 'system', text: 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
+        say({ role: 'SYSTEM', text: 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
         setSetup('start');
         abortRef.current = null;
         return resume();
@@ -1345,12 +1345,12 @@ export function UltronPage() {
           if (runId !== runIdRef.current) return;
         } finally {
           orbRef.current.tools = 0;
-          pollRef.current?.(); // "vision mode" and similar commands show at once
+          pollRef.current?.(); // "MODO VISÃO" and similar commands show at once
         }
       }
       for (const [url, req, headers] of full || emptyResponse ? [] : routes) {
         try {
-          const local = 'model' in req && req.model === LOCAL_MODEL ? { model: await localModel(LOCAL_MODEL) } : {};
+          const local = 'MODELO' in req && req.model === LOCAL_MODEL ? { model: await localModel(LOCAL_MODEL) } : {};
           for await (const { delta } of streamTokens(url, { ...req, ...local }, abort.signal, headers)) feed(delta);
           break;
         } catch (e) {
@@ -1358,7 +1358,7 @@ export function UltronPage() {
           if (full) break; // never splice a reply from two models
           lastError = (e as Error).message;
           // Insert the notice above the (still empty) reply line that deltas fill.
-          const note: Line = { role: 'system', text: `Cloud unavailable, using local model (${(e as Error).message}).` };
+          const note: Line = { role: 'SYSTEM', text: `Cloud unavailable, using local model (${(e as Error).message}).` };
           setLog((l) => [...l.slice(0, -1), note, l[l.length - 1]]);
         }
       }
@@ -1368,7 +1368,7 @@ export function UltronPage() {
         setLocal(route.name === 'Gemma');
         try {
           // Gemma gets the short rules and no worked example: every word costs it time.
-          const asked = route.name === 'Gemma' ? [{ role: 'system', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
+          const asked = route.name === 'Gemma' ? [{ role: 'SYSTEM', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
           for await (const delta of answer(route, asked, image, abort.signal)) {
             if (runId !== runIdRef.current) return;
             feed(delta);
@@ -1384,20 +1384,20 @@ export function UltronPage() {
       if (image && reasons.length && !loadLink().google) reasons.push('A free Google key helps with photos: Settings, AI and keys.');
       if (runId !== runIdRef.current) return; // stopped, or another chat was opened
       if (alone.length && !full)
-        setLog((l) => [...l.slice(0, -1), { role: 'system', text: [...new Set(reasons)].join(' ') }, l[l.length - 1]]);
+        setLog((l) => [...l.slice(0, -1), { role: 'SYSTEM', text: [...new Set(reasons)].join(' ') }, l[l.length - 1]]);
       if (!full && runId === runIdRef.current) {
         historyRef.current.pop();
         if (!isSynced()) setLog((l) => l.slice(0, -1)); // standalone: keep the note saying why
         else if (emptyResponse) {
           // The server heard Gemino's own voice (from this or the desktop app) and
           // dropped it: take the misheard line back out, quietly.
-          setLog((l) => [...l.slice(0, -2), { role: 'system', text: `Ignored “${text}” (my own voice).` }]);
+          setLog((l) => [...l.slice(0, -2), { role: 'SYSTEM', text: `Ignored “${text}” (my own voice).` }]);
         } else {
           // Nothing answered: say so plainly instead of blaming an echo.
           const reason = lastError ? ` (${lastError})` : '';
           setLog((l) => [
             ...l.slice(0, -1),
-            { role: 'system', text: `No answer: the brain and its backups all failed${reason}. See desktop-services.log.` },
+            { role: 'SYSTEM', text: `No answer: the brain and its backups all failed${reason}. See desktop-services.log.` },
           ]);
         }
       }
@@ -1465,14 +1465,14 @@ export function UltronPage() {
           const at = d?.voice_setup_at ?? 0;
           if (voiceSetupSeen.current >= 0 && at > voiceSetupSeen.current) setTour(VOICE);
           voiceSetupSeen.current = at;
-          // "vision mode" / "exit vision mode", said here or to the desktop app
+          // "MODO VISÃO" / "exit MODO VISÃO", said here or to the desktop app
           const va = d?.vision_at ?? 0;
           // (the PC never opens the phone's camera: the phone hears its own commands)
           if (!onPhone() && visionSeen.current >= 0 && va > visionSeen.current) setVision(!!d?.vision_on);
           visionSeen.current = va;
           for (const ev of d?.events ?? []) {
             if (phaseRef.current === 'idle' || phaseRef.current === 'listening') void announce(ev.text);
-            else say({ role: 'system', text: ev.text });
+            else say({ role: 'SYSTEM', text: ev.text });
           }
         })
         .catch(() => undefined);
@@ -1502,7 +1502,7 @@ export function UltronPage() {
         return resume();
       }
       const ignore = (why: string) => {
-        if (said) setLog((l) => [...l, { role: 'system', text: `Ignored “${said}” (${why}).` }]);
+        if (said) setLog((l) => [...l, { role: 'SYSTEM', text: `Ignored “${said}” (${why}).` }]);
         resume();
       };
       // Whisper hallucinates short filler on near-silence; ignore it.
@@ -1536,14 +1536,14 @@ export function UltronPage() {
       const { said, owner } = await draft.heard;
       if (phaseRef.current !== 'thinking') return; // stopped meanwhile
       if (said && !owner.owner && !STOP_WORDS.test(said)) {
-        say({ role: 'system', text: ignoredNote(said, owner) });
+        say({ role: 'SYSTEM', text: ignoredNote(said, owner) });
         return resume();
       }
       go('listening'); // nothing to interrupt: this is the question itself
       await handleHeard(said);
     } catch (e) {
       orbBeat('errorAt');
-      say({ role: 'system', text: `Didn't catch that: ${(e as Error).message}` });
+      say({ role: 'SYSTEM', text: `Didn't catch that: ${(e as Error).message}` });
       resume();
     }
   }, [go, handleHeard, orbBeat, resume, say, stopEars, transcribe]);
@@ -1601,7 +1601,7 @@ export function UltronPage() {
       if (phaseRef.current === 'idle') resume();
     } catch (e) {
       orbBeat('errorAt');
-      say({ role: 'system', text: `Microphone unavailable: ${(e as Error).message}` });
+      say({ role: 'SYSTEM', text: `Microphone unavailable: ${(e as Error).message}` });
     }
   }, [orbBeat, resume, say, wakeSound]);
 
@@ -1737,7 +1737,7 @@ export function UltronPage() {
     }
   }, [tour, interrupt, stopMic]);
 
-  // Hands-free mode: auto-start listening once per session (and after the tour closes),
+  // MÃOS LIVRES mode: auto-start listening once per session (and after the tour closes),
   // without overriding an explicit manual mute/stop later in the same session.
   const autoListenAttemptedRef = useRef(false);
   const toggleHandsFree = (next: boolean) => {
@@ -1950,7 +1950,7 @@ export function UltronPage() {
   const accent = ACCENTS[settings.accent].c;
   const listening = (!!streamRef.current || phoneEarsRef.current) && phase !== 'idle';
   const statusText = {
-    idle: 'Standby',
+    idle: 'EM ESPERA',
     listening:
       settings.wakeWord && now.getTime() >= awakeUntil
         ? 'Listening for “Gemino”'
@@ -2068,7 +2068,7 @@ export function UltronPage() {
         <div>
           <div className="jv-brand">G·E·M·I·N·O</div>
           <div className="jv-sub">
-            {link === 'pc' ? 'Neural interface · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
+            {link === 'pc' ? 'INTERFACE NEURAL · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
           </div>
           <a className="jv-credit" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
             Open Gemino · {REPO}
@@ -2088,7 +2088,7 @@ export function UltronPage() {
               className={`jv-mode jv-mode-${brain.mode}`}
               title={
                 brain.mode === 'local'
-                  ? `Local only: answers come from ${brain.local_model ?? 'Ollama'} on this PC right now. A vision question still posts its picture to the cloud when a vision key is set.`
+                  ? `Somente local: answers come from ${brain.local_model ?? 'Ollama'} on this PC right now. A vision question still posts its picture to the cloud when a vision key is set.`
                   : brain.mode === 'cloud'
                     ? `Cloud only: prompts go to ${brain.provider ?? 'your provider'}; there is no local model to fall back on.`
                     : `Hybrid: ${brain.provider ?? 'cloud'} answers first; ${brain.local_model ?? 'the local model'} answers when it is unreachable.`
@@ -2098,11 +2098,11 @@ export function UltronPage() {
             </span>
           )}
           <Clock />
-          <Tip text="Vision mode: show Gemino anything through your webcam" side="bottom">
+          <Tip text="MODO VISÃO: show Gemino anything through your webcam" side="bottom">
             <button
               className={`jv-icon jv-vision-btn ${vision ? 'jv-icon-on' : ''}`}
               onClick={() => setVision((v) => !v)}
-              aria-label={vision ? 'Exit vision mode' : 'Vision mode'}
+              aria-label={vision ? 'Exit MODO VISÃO' : 'MODO VISÃO'}
               aria-pressed={vision}
             >
               <Eye size={18} />
@@ -2140,10 +2140,10 @@ export function UltronPage() {
       )}
 
       <main className="jv-stage">
-        <aside className={`jv-panel jv-log ${folded.log ? 'jv-folded' : ''}`} aria-label="Transcript">
+        <aside className={`jv-panel jv-log ${folded.log ? 'jv-folded' : ''}`} aria-label="TRANSCRIÇÃO">
           <button className="jv-fold" onClick={() => fold('log')} aria-expanded={!folded.log}>
-            <h2>Transcript</h2>
-            {folded.log && <span className="jv-sum">{[...log].reverse().find((l) => l.role !== 'system' && l.text)?.text ?? 'No messages yet'}</span>}
+            <h2>TRANSCRIÇÃO</h2>
+            {folded.log && <span className="jv-sum">{[...log].reverse().find((l) => l.role !== 'SYSTEM' && l.text)?.text ?? 'Nenhuma mensagem ainda'}</span>}
             <ChevronDown className="jv-chev" size={16} aria-hidden />
           </button>
           <div className="jv-body" inert={folded.log}>
@@ -2152,10 +2152,10 @@ export function UltronPage() {
             {phase === 'thinking' || phase === 'speaking' ? '' : [...log].reverse().find((l) => l.role === 'Gemino' && l.text)?.text ?? ''}
           </p>
           <div ref={logRef} className="jv-log-body" tabIndex={0} aria-label="Transcript messages">
-            {!log.some((l) => l.role !== 'system') && <p className="jv-hint">{transcriptStandbyHint(!!settings.autoListen, !!settings.wakeWord)}</p>}
-            {log.map((l, i) => (l.role !== 'system' || isIgnoredNote(l.text)) && (
+            {!log.some((l) => l.role !== 'SYSTEM') && <p className="jv-hint">{transcriptStandbyHint(!!settings.autoListen, !!settings.wakeWord)}</p>}
+            {log.map((l, i) => (l.role !== 'SYSTEM' || isIgnoredNote(l.text)) && (
               <p key={i} className={`jv-line jv-${l.role}`}>
-                <b>{l.role === 'user' ? 'You' : l.role === 'Gemino' ? 'Gemino' : 'System'}</b>
+                <b>{l.role === 'user' ? 'Você' : l.role === 'Gemino' ? 'Gemino' : 'SISTEMA'}</b>
                 {l.text || <span className="jv-dots" aria-label="thinking">···</span>}
               </p>
             ))}
@@ -2187,29 +2187,29 @@ export function UltronPage() {
           </div>
           <div className="jv-mode-pills">
             {!onPhone() && (
-              <Tip text="Hands-free mode: start listening automatically without pressing Space.">
+              <Tip text="MÃOS LIVRES mode: start listening automatically without pressing Space.">
                 <button
                   className={`jv-vis-pill ${settings.autoListen ? 'jv-on' : ''}`}
                   onClick={() => toggleHandsFree(!settings.autoListen)}
                   aria-pressed={!!settings.autoListen}
                 >
-                  <Mic size={16} aria-hidden /> {settings.autoListen ? 'Hands-free on' : 'Hands-free'}
+                  <Mic size={16} aria-hidden /> {settings.autoListen ? 'MÃOS LIVRES on' : 'MÃOS LIVRES'}
                 </button>
               </Tip>
             )}
-            <Tip text="Vision mode: show Gemino anything through your webcam (one frame per question).">
+            <Tip text="MODO VISÃO: show Gemino anything through your webcam (one frame per question).">
               <button className={`jv-vis-pill ${vision ? 'jv-on' : ''}`} onClick={() => setVision((v) => !v)} aria-pressed={vision}>
-                <Eye size={16} aria-hidden /> {vision ? 'Exit vision' : 'Vision mode'}
+                <Eye size={16} aria-hidden /> {vision ? 'Exit vision' : 'MODO VISÃO'}
               </button>
             </Tip>
             {!onPhone() && (
-              <Tip text="Pilot mode: tell Gemino what to do and it drives your mouse and keyboard. Esc twice stops it.">
+              <Tip text="MODO PILOTO: tell Gemino what to do and it drives your mouse and keyboard. Esc twice stops it.">
                 <button
                   className={`jv-vis-pill ${pilot ? 'jv-on' : ''}`}
                   onClick={togglePilot}
                   aria-pressed={!!pilot}
                 >
-                  <Crosshair size={16} aria-hidden /> {pilot ? `Pilot · ${pilot.slice(0, 28)}` : 'Pilot mode'}
+                  <Crosshair size={16} aria-hidden /> {pilot ? `Pilot · ${pilot.slice(0, 28)}` : 'MODO PILOTO'}
                 </button>
               </Tip>
             )}
@@ -2220,7 +2220,7 @@ export function UltronPage() {
         <div className="jv-right">
         <aside className={`jv-panel jv-sys ${folded.sys ? 'jv-folded' : ''}`} aria-label="System status">
           <button className="jv-fold" onClick={() => fold('sys')} aria-expanded={!folded.sys}>
-            <h2>System</h2>
+            <h2>SISTEMA</h2>
             {folded.sys && stats && (
               <span className="jv-sum jv-sum-meters">
                 <Meter mini label="CPU" pct={stats.cpu} />
@@ -2251,29 +2251,29 @@ export function UltronPage() {
             </div>
           )}
           <dl>
-            <dt>Mode</dt>
+            <dt>MODO</dt>
             <dd title={brain ? brain.provider ?? undefined : undefined}>
-              {!brain ? 'checking…' : brain.mode === 'local' ? 'Local only' : brain.mode === 'cloud' ? `Cloud · ${brain.provider ?? 'provider'}` : brain.mode === 'hybrid' ? `Hybrid · local ${brain.local_model ?? 'fallback'}` : 'No brain reachable'}
+              {!brain ? 'verificando…' : brain.mode === 'local' ? 'Somente local' : brain.mode === 'cloud' ? `Nuvem · ${brain.provider ?? 'provider'}` : brain.mode === 'hybrid' ? `Híbrido · local ${brain.local_model ?? 'fallback'}` : 'Cérebro inacessível'}
             </dd>
-            <dt>Model</dt>
-            <dd title={stats?.model}>{stats?.model ? stats.model.split('/').pop() : settings.model === 'Gemino-free' ? 'Cloud · auto-fallback' : 'Local only'}</dd>
+            <dt>MODELO</dt>
+            <dd title={stats?.model}>{stats?.model ? stats.model.split('/').pop() : settings.model === 'Gemino-free' ? 'Nuvem · automático' : 'Somente local'}</dd>
             {stats?.gpu && <><dt>Graphics</dt><dd>{stats.gpu.name}</dd></>}
-            <dt>Speed</dt>
-            <dd>{!stats ? 'connecting…' : stats.reply_ms ? `${(stats.reply_ms / 1000).toFixed(1)} s to first word` : 'no reply yet'}</dd>
-            <dt>Ears</dt>
-            <dd>{settings.ears === 'browser' ? `Browser · ${settings.lang}` : 'Whisper · local'}</dd>
-            <dt>Voice</dt>
+            <dt>VELOCIDADE</dt>
+            <dd>{!stats ? 'conectando…' : stats.reply_ms ? `${(stats.reply_ms / 1000).toFixed(1)} s até a primeira palavra` : 'sem resposta ainda'}</dd>
+            <dt>OUVIDOS</dt>
+            <dd>{settings.ears === 'browser' ? `Navegador · ${settings.lang}` : 'Whisper · local'}</dd>
+            <dt>VOZ</dt>
             <dd>{settings.engine === 'Gemino' ? 'Gemino' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice)?.name.replace(/^Microsoft /, '') || 'Browser' : `Kokoro · ${settings.kokoroVoice}`}</dd>
-            <dt>Uptime</dt>
-            <dd>{stats ? uptime(stats.uptime_s) : 'connecting…'}</dd>
+            <dt>TEMPO ATIVO</dt>
+            <dd>{stats ? uptime(stats.uptime_s) : 'conectando…'}</dd>
           </dl>
           </div>
           </div>
         </aside>
 
         <aside className={`jv-panel jv-now ${folded.now ? 'jv-folded' : ''}`} aria-label="What Gemino is doing">
-          <button className="jv-fold" onClick={() => fold('now')} aria-expanded={!folded.now}>
-            <h2>Now</h2>
+          <button className="jv-fold" onClick={() => fold('AGORA')} aria-expanded={!folded.now}>
+            <h2>AGORA</h2>
             <span className="jv-sum"><span className={`jv-pulse jv-pulse-${phase}`} />{statusText}</span>
             <ChevronDown className="jv-chev" size={16} aria-hidden />
           </button>
@@ -2288,7 +2288,7 @@ export function UltronPage() {
                   <span title={a.result}>{a.result.replace(/^UNTRUSTED DATA from ([^:]+):.*/s, '$1')}</span>
                 </li>
               ))}
-              {!stats?.actions?.length && <li className="jv-hint">Nothing yet. Ask me to do something.</li>}
+              {!stats?.actions?.length && <li className="jv-hint">Nada ainda. Peça para eu fazer algo.</li>}
             </ol>
           </div>
           </div>
@@ -2361,7 +2361,7 @@ export function UltronPage() {
         {vision && !onPhone() && visionFloat === 'none' && (
           <div className="jv-captions" aria-live="polite">
             {[...log]
-              .filter((l) => l.role !== 'system')
+              .filter((l) => l.role !== 'SYSTEM')
               .slice(-2)
               .map((l, i) => (
                 <p key={i} className={`jv-cap jv-cap-${l.role}`}>
@@ -2405,7 +2405,7 @@ export function UltronPage() {
           </div>
         )}
         <label className="sr-only" htmlFor="jv-input">Message Gemino</label>
-        <input id="jv-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type a command…" autoComplete="off" />
+        <input id="jv-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Digite um comando…" autoComplete="off" />
         <button type="submit" className="jv-icon" aria-label="Send" disabled={!draft.trim()}>
           <Send size={18} />
         </button>
@@ -2561,10 +2561,10 @@ export function UltronPage() {
 
             <label>
               <span>Brain</span>
-              <Tip text="Cloud first asks the free cloud router first and falls back to the local Ollama model. Local only never sends your prompt off this PC (slower).">
-                <select value={settings.model} onChange={(e) => update({ model: e.target.value as Settings['model'] })}>
-                  <option value="Gemino-free">Cloud first (fast, free, auto-fallback)</option>
-                  <option value="qwen3.5:2b">Local only (private, slower)</option>
+              <Tip text="Cloud first asks the free cloud router first and falls back to the local Ollama model. Somente local never sends your prompt off this PC (slower).">
+                <select value={settings.model} onChange={(e) => update({ model: e.target.value as Settings['MODELO'] })}>
+                  <option value="Gemino-free">Nuvem primeiro (rápido, grátis, automático)</option>
+                  <option value="qwen3.5:2b">Somente local (private, slower)</option>
                 </select>
               </Tip>
             </label>
@@ -2572,7 +2572,7 @@ export function UltronPage() {
             <label>
               <span>Speech recognition</span>
               <Tip text="How your speech becomes text. Instant uses the browser recognizer (fast, audio goes to Microsoft/Google). Private runs Whisper locally (2–4 s slower, nothing leaves this PC).">
-                <select value={settings.ears} onChange={(e) => update({ ears: e.target.value as Settings['ears'] })}>
+                <select value={settings.ears} onChange={(e) => update({ ears: e.target.value as Settings['OUVIDOS'] })}>
                   <option value="browser">Instant (browser, live captions; audio goes to Microsoft/Google)</option>
                   <option value="whisper">Private (local Whisper, ~2–4 s slower)</option>
                 </select>
@@ -2676,7 +2676,7 @@ export function UltronPage() {
               <Tip text="Gemino starts listening on its own after each reply, without pressing Space or the mic button.">
                 <input type="checkbox" checked={!!settings.autoListen} onChange={(e) => toggleHandsFree(e.target.checked)} />
               </Tip>
-              <span>Hands-free (start listening automatically without pressing Space)</span>
+              <span>MÃOS LIVRES (start listening automatically without pressing Space)</span>
             </label>
             <label className="jv-check">
               <Tip text="Only start listening when you say “Gemino”. Follow-up questions within 30 seconds don’t need it again.">
@@ -2861,7 +2861,7 @@ function micName(status: string): string {
 function healthTitle(h: { mode: string; omniroute: { status: string }; ollama: { status: string }; mic: { status: string } }): string {
   const parts = [
     h.mode === 'local'
-      ? 'Local only: answers come from this PC right now.'
+      ? 'Somente local: answers come from this PC right now.'
       : h.mode === 'none'
         ? 'No brain: start Ollama with a model pulled, or add a free AI key.'
         : `Mode: ${modeName(h.mode)}.`,
