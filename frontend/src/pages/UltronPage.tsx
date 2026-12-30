@@ -49,7 +49,7 @@ import type { ErrorReportInput } from '../lib/errorReport';
  * neural orb (WebGL, lib/neuralOrb.ts), with the classic canvas web as fallback.
  */
 
-const REPO = 'github.com/codeWithNitish01/OpenUltron';
+const REPO = 'instagram.com/g.e.m.i.n.o';
 const INSTAGRAM = 'mrashwathama';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -2108,7 +2108,7 @@ export function UltronPage() {
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
         <div className="jv-brand">G·E·M·I·N·O</div>
-        <div className="jv-sub">Open Gemino · by Nitish</div>
+        <div className="jv-sub">Criado por R. Gemino (@g.e.m.i.n.o)</div>
         <div className="jv-sub jv-url">{REPO}</div>
       </div>
 

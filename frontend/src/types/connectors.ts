@@ -211,7 +211,7 @@ export const SOURCE_CATALOG: ConnectorMeta[] = [
       },
       {
         label: '(Optional) Set the app icon: in the left sidebar click "Basic Information" → scroll to "Display Information" → upload the Gemino logo',
-        url: 'https://github.com/codeWithNitish01/OpenUltron/blob/main/assets/Gemino-slack-icon.png',
+        url: 'https://instagram.com/g.e.m.i.n.o/blob/main/assets/Gemino-slack-icon.png',
         urlLabel: 'Download icon',
       },
     ],
