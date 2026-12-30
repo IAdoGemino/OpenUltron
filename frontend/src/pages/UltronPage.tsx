@@ -201,6 +201,46 @@ function loadSettings(): Settings {
 }
 
 /** brief: for Gemma on the phone, which reads its rules slowly and has no PC setup to explain. */
+function ChaveCampo({ provedor }: { provedor: 'nvidia' | 'google' }) {
+  const [salva, setSalva] = useState('');
+  const [nova, setNova] = useState('');
+  const [mostrar, setMostrar] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    fetch('/v1/ultron/chaves').then((r) => r.json()).then((d) => setSalva(d[provedor] || '')).catch(() => {});
+  }, [provedor]);
+  const testar = async () => {
+    setMsg('Testando...');
+    try {
+      const r = await fetch('/v1/ultron/chaves/testar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provedor, chave: nova }) });
+      const d = await r.json();
+      setMsg(d.ok ? 'Chave funcionando.' : 'A chave não foi aceita. Confira e tente de novo.');
+    } catch { setMsg('Não consegui testar agora.'); }
+  };
+  const salvar = async () => {
+    if (!nova.trim()) { setMsg('Cole a chave nova primeiro.'); return; }
+    try {
+      await fetch('/v1/ultron/chaves', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provedor, chave: nova }) });
+      setSalva('...' + nova.trim().slice(-4));
+      setNova('');
+      setMsg('Chave salva. Reinicie o Gemino para valer.');
+    } catch { setMsg('Não consegui salvar agora.'); }
+  };
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <p>Chave salva: <strong>{salva || 'nenhuma'}</strong></p>
+      <label>Nova chave (deixe vazio para manter a atual; Testar com o campo vazio testa a chave salva)</label>
+      <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+        <input type={mostrar ? 'text' : 'password'} value={nova} onChange={(e) => setNova(e.target.value)} style={{ flex: 1, background: 'rgba(47,155,255,0.12)', border: '1px solid rgba(47,155,255,0.65)', borderRadius: 6, color: '#fff', padding: '6px 8px' }} />
+        <button type="button" onClick={() => setMostrar(!mostrar)}>{mostrar ? 'Esconder' : 'Mostrar'}</button>
+        <button type="button" onClick={testar}>Testar</button>
+        <button type="button" onClick={salvar}>Salvar</button>
+      </div>
+      {msg && <p><small>{msg}</small></p>}
+    </div>
+  );
+}
+
 function systemPrompt(s: Settings, brief = false): string {
   const length =
     s.replyStyle === 'short'
@@ -2585,7 +2625,7 @@ export function UltronPage() {
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{[['geral', 'Geral'], ['permissoes', 'Permissões'], ['chave', 'Chave do Google'], ['voz', 'Voz personalizada'], ['spotify', 'Spotify'], ['sobre', 'Sobre']].map(([id, rotulo]) => (<button key={id} className={settingsTab === id ? 'jv-reset on' : 'jv-reset'} onClick={() => setSettingsTab(id)}>{rotulo}</button>))}</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{[['geral', 'Geral'], ['permissoes', 'Permissões'], ['chave', 'Chaves'], ['voz', 'Voz personalizada'], ['spotify', 'Spotify'], ['sobre', 'Sobre']].map(([id, rotulo]) => (<button key={id} className={settingsTab === id ? 'jv-reset on' : 'jv-reset'} onClick={() => setSettingsTab(id)}>{rotulo}</button>))}</div>
             {settingsTab === 'geral' && (<>
             {adhd !== null && (
               <fieldset>
@@ -2936,8 +2976,22 @@ export function UltronPage() {
               </ul>
             </fieldset>
           )}
+          {settingsTab === 'chave' && (
+            <fieldset>
+              <legend>Chaves</legend>
+              <p><strong>Chave da NVIDIA</strong></p>
+              <p>É a chave que eu uso para pensar, a inteligência artificial da NVIDIA. Ela é grátis; se a atual parou de funcionar, crie outra e cole aqui.</p>
+              <p><a href="https://build.nvidia.com/settings/api-keys" target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: 'rgba(47,155,255,0.18)', border: '1px solid rgba(47,155,255,0.8)', borderRadius: 6, color: '#7cc4ff', padding: '6px 12px', textDecoration: 'none', fontWeight: 600 }}>Criar minha chave grátis na NVIDIA</a> <small>abre no seu navegador</small></p>
+              <ChaveCampo provedor="nvidia" />
+              <p><strong>Chave do Google</strong></p>
+              <p>É a chave que eu uso para falar com o Gemini, a inteligência artificial do Google. Ela é grátis; se a atual parou de funcionar, crie outra e cole aqui.</p>
+              <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: 'rgba(47,155,255,0.18)', border: '1px solid rgba(47,155,255,0.8)', borderRadius: 6, color: '#7cc4ff', padding: '6px 12px', textDecoration: 'none', fontWeight: 600 }}>Criar minha chave grátis no Google</a> <small>abre no seu navegador</small></p>
+              <ChaveCampo provedor="google" />
+              <p><small>As chaves ficam guardadas só neste computador, na pasta das configurações.</small></p>
+            </fieldset>
+          )}
           {settingsTab === 'sobre' && (<div><p className="jv-hint">Gemino por Rodrigo Gemino. Baseado no OpenUltron de Nitish, construído sobre o OpenJarvis e outros projetos abertos.</p><p className="jv-hint">G.E.M.I.N.O. — Gestor Eletrônico de Memória, Inteligência, Navegação e Organização.</p><p className="jv-hint">Versão de testes. O Gemino principal é gratuito: cada pessoa usa a própria chave.</p></div>)}
-            {settingsTab !== 'geral' && settingsTab !== 'sobre' && settingsTab !== 'permissoes' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
+            {settingsTab !== 'geral' && settingsTab !== 'sobre' && settingsTab !== 'permissoes' && settingsTab !== 'chave' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
           </aside>
         </div>
       )}

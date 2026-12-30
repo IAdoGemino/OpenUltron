@@ -2980,6 +2980,81 @@ def _autostart_on() -> bool:
         return False
 
 
+class _Chave(BaseModel):
+    provedor: str
+    chave: str = ""
+
+
+def _arquivo_chaves():
+    from pathlib import Path
+
+    return Path.home() / ".openjarvis" / "cloud-keys.env"
+
+
+def _ler_chave(nome):
+    arquivo = _arquivo_chaves()
+    if not arquivo.exists():
+        return ""
+    for linha in arquivo.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if linha.startswith(nome + "="):
+            return linha.split("=", 1)[1].strip()
+    return ""
+
+
+def _gravar_chave(nome, valor):
+    arquivo = _arquivo_chaves()
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    linhas = []
+    if arquivo.exists():
+        linhas = arquivo.read_text(encoding="utf-8", errors="ignore").splitlines()
+    novas = [l for l in linhas if not l.startswith(nome + "=")]
+    novas.append(nome + "=" + valor)
+    arquivo.write_text("\n".join(novas) + "\n", encoding="utf-8")
+
+
+@ultron_router.get("/v1/ultron/chaves")
+async def chaves_estado(request: Request):
+    _check(request)
+    nvidia = _ler_chave("NVIDIA_API_KEY")
+    google = _ler_chave("GEMINI_API_KEY")
+    return {
+        "nvidia": ("..." + nvidia[-4:]) if nvidia else "",
+        "google": ("..." + google[-4:]) if google else "",
+    }
+
+
+@ultron_router.post("/v1/ultron/chaves")
+async def chaves_salvar(request: Request, body: _Chave):
+    _check(request, json_body=True)
+    nome = "NVIDIA_API_KEY" if body.provedor == "nvidia" else "GEMINI_API_KEY"
+    if body.chave.strip():
+        _gravar_chave(nome, body.chave.strip())
+    return {"ok": True}
+
+
+@ultron_router.post("/v1/ultron/chaves/testar")
+async def chaves_testar(request: Request, body: _Chave):
+    _check(request, json_body=True)
+    import httpx
+
+    if body.provedor == "nvidia":
+        chave = body.chave.strip() or _ler_chave("NVIDIA_API_KEY")
+        url = "https://integrate.api.nvidia.com/v1/models"
+        cabecalho = {"Authorization": "Bearer " + chave}
+    else:
+        chave = body.chave.strip() or _ler_chave("GEMINI_API_KEY")
+        url = "https://generativelanguage.googleapis.com/v1beta/models"
+        cabecalho = {"x-goog-api-key": chave}
+    if not chave:
+        return {"ok": False, "erro": "sem chave"}
+    try:
+        async with httpx.AsyncClient(timeout=15) as cliente:
+            resposta = await cliente.get(url, headers=cabecalho)
+        return {"ok": resposta.status_code == 200, "status": resposta.status_code}
+    except Exception as erro:
+        return {"ok": False, "erro": str(erro)[:120]}
+
+
 @ultron_router.get("/v1/ultron/autostart")
 def ultron_autostart(request: Request) -> dict[str, bool]:
     _check(request)
