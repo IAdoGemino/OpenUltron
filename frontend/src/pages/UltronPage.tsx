@@ -2618,7 +2618,7 @@ export function UltronPage() {
                         {v.name.replace(/^Microsoft /, '')} · {v.lang}
                       </option>
                     ))}
-                </select>
+                </select><button type="button" className="jv-reset" onClick={() => { const u = new SpeechSynthesisUtterance('Olá, senhor. Eu sou o Gemino, pronto para ajudar.'); u.lang = 'pt-BR'; const v = speechSynthesis.getVoices().find((x) => x.name === settings.browserVoice) || speechSynthesis.getVoices().find((x) => /^pt/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }}>Ouvir</button>
               </label>
             ) : (
               <label>
