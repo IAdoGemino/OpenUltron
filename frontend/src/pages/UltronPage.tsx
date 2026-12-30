@@ -92,6 +92,7 @@ export type Settings = {
   model: 'Gemino-free' | 'qwen3.5:2b';
   replyStyle: 'short' | 'detailed';
   speechStyle: 'mordomo' | 'direto' | 'amigavel';
+  palmas: boolean;
   callMe: string;
   creator: string; // used only on this PC, never sent to the cloud model
   autoListen: boolean; // start listening automatically without pressing Space
@@ -114,6 +115,7 @@ const DEFAULTS: Settings = {
   model: 'Gemino-free',
   replyStyle: 'short',
   speechStyle: 'mordomo',
+  palmas: false,
   callMe: 'senhor',
   creator: '',
   autoListen: false,
@@ -299,6 +301,7 @@ export function UltronPage() {
   const [settingsTab, setSettingsTab] = useState('geral');
   const [autostart, setAutostart] = useState(false);
   const [micTeste, setMicTeste] = useState('');
+  useEffect(() => { if (!settings.palmas) return; let stream: MediaStream | null = null; let ctx: AudioContext | null = null; let raf = 0; let palmas = 0; let ultima = 0; let acima = false; navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => { stream = s; ctx = new AudioContext(); const analyser = ctx.createAnalyser(); ctx.createMediaStreamSource(s).connect(analyser); const dados = new Uint8Array(analyser.frequencyBinCount); const medir = () => { analyser.getByteTimeDomainData(dados); let maior = 0; dados.forEach((v) => { maior = Math.max(maior, Math.abs(v - 128)); }); const agora = Date.now(); if (maior > 70 && !acima) { acima = true; if (agora - ultima < 900) { palmas += 1; } else { palmas = 1; } ultima = agora; if (palmas >= 2) { palmas = 0; const u = new SpeechSynthesisUtterance('Bom dia, ' + (settings.callMe || 'senhor') + '. Sistemas online. Em que posso ajudar?'); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } } else if (maior < 30) { acima = false; } raf = requestAnimationFrame(medir); }; medir(); }).catch(() => undefined); return () => { cancelAnimationFrame(raf); stream?.getTracks().forEach((tr) => tr.stop()); if (ctx) void ctx.close(); }; }, [settings.palmas, settings.callMe]);
   useEffect(() => { fetch(hub() + '/v1/ultron/autostart', { headers: authHeaders() }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => undefined); }, []);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>(unpaired ? 'pc' : 'menu'); // phone
   // First run: the setup tour (step VOICE records the owner's voice). null = closed.
@@ -2654,6 +2657,7 @@ export function UltronPage() {
             <label><span>Estilo de fala</span><select value={settings.speechStyle} onChange={(e) => update({ speechStyle: e.target.value as Settings['speechStyle'] })}><option value="mordomo">Mordomo (educado e preciso)</option><option value="direto">Direto e objetivo</option><option value="amigavel">Amigável e próximo</option></select></label>
             <label className="jv-check"><input type="checkbox" checked={autostart} onChange={(e) => { const on = e.target.checked; setAutostart(on); fetch(hub() + '/v1/ultron/autostart', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ on }) }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => setAutostart(!on)); }} /> Abrir o Gemino junto com o Windows</label>
             <div><button type="button" className="jv-reset" onClick={() => { const u = new SpeechSynthesisUtterance('Teste de som do Gemino. Se você está ouvindo esta frase, o som está funcionando.'); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); }}>Testar som</button><button type="button" className="jv-reset" onClick={async () => { try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const ctx = new AudioContext(); const analyser = ctx.createAnalyser(); ctx.createMediaStreamSource(stream).connect(analyser); const dados = new Uint8Array(analyser.frequencyBinCount); let maior = 0; const inicio = Date.now(); const medir = () => { analyser.getByteTimeDomainData(dados); dados.forEach((v) => { maior = Math.max(maior, Math.abs(v - 128)); }); if (Date.now() - inicio < 4000) { setMicTeste('Fale alguma coisa... ouvindo por 4 segundos'); requestAnimationFrame(medir); } else { stream.getTracks().forEach((tr) => tr.stop()); void ctx.close(); setMicTeste(maior > 8 ? 'Microfone funcionando: ouvi sua voz.' : 'Não ouvi nada. Confira o microfone e fale mais perto.'); } }; medir(); } catch { setMicTeste('Não consegui abrir o microfone. Confira a permissão no navegador.'); } }}>Testar microfone</button>{micTeste && <p className="jv-hint">{micTeste}</p>}</div>
+            <label className="jv-check"><input type="checkbox" checked={settings.palmas} onChange={(e) => update({ palmas: e.target.checked })} /> Palmas (modo Tony Stark): duas palmas e o Gemino cumprimenta</label>
             <label>
               Como devo te chamar?
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="senhor" />
