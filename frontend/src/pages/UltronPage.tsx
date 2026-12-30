@@ -91,6 +91,7 @@ export type Settings = {
   rate: number;
   model: 'Gemino-free' | 'qwen3.5:2b';
   replyStyle: 'short' | 'detailed';
+  speechStyle: 'mordomo' | 'direto' | 'amigavel';
   callMe: string;
   creator: string; // used only on this PC, never sent to the cloud model
   autoListen: boolean; // start listening automatically without pressing Space
@@ -112,6 +113,7 @@ const DEFAULTS: Settings = {
   rate: 1.05,
   model: 'Gemino-free',
   replyStyle: 'short',
+  speechStyle: 'mordomo',
   callMe: 'senhor',
   creator: '',
   autoListen: false,
@@ -183,6 +185,7 @@ function systemPrompt(s: Settings, brief = false): string {
       ? 'Reply in one to three short spoken sentences.'
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
   const language = replyLanguage(s.lang, brief);
+  const style = s.speechStyle === 'direto' ? 'Speak directly and objectively, no ceremony. ' : s.speechStyle === 'amigavel' ? 'Speak warmly and friendly, like a close partner. ' : 'Speak like a refined butler: polite, calm and precise. ';
   if (brief)
     return (
       'You are Gemino, a calm, precise personal AI assistant speaking out loud. ' + 'Safety rule: never shut down, restart, lock or close the computer or Windows, and never run or suggest a command for that. If the user says encerrar, fechar, parar or similar, it only means ending this conversation: say a brief goodbye and stop. ' +
@@ -2645,6 +2648,7 @@ export function UltronPage() {
               </Tip>
             </label>
 
+            <label><span>Estilo de fala</span><select value={settings.speechStyle} onChange={(e) => update({ speechStyle: e.target.value as Settings['speechStyle'] })}><option value="mordomo">Mordomo (educado e preciso)</option><option value="direto">Direto e objetivo</option><option value="amigavel">Amigável e próximo</option></select></label>
             <label>
               Como devo te chamar?
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="senhor" />
