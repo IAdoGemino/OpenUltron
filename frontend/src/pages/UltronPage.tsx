@@ -298,6 +298,7 @@ export function UltronPage() {
   const [showSettings, setShowSettings] = useState(unpaired);
   const [settingsTab, setSettingsTab] = useState('geral');
   const [autostart, setAutostart] = useState(false);
+  const [micTeste, setMicTeste] = useState('');
   useEffect(() => { fetch(hub() + '/v1/ultron/autostart', { headers: authHeaders() }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => undefined); }, []);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>(unpaired ? 'pc' : 'menu'); // phone
   // First run: the setup tour (step VOICE records the owner's voice). null = closed.
@@ -2652,6 +2653,7 @@ export function UltronPage() {
 
             <label><span>Estilo de fala</span><select value={settings.speechStyle} onChange={(e) => update({ speechStyle: e.target.value as Settings['speechStyle'] })}><option value="mordomo">Mordomo (educado e preciso)</option><option value="direto">Direto e objetivo</option><option value="amigavel">Amigável e próximo</option></select></label>
             <label className="jv-check"><input type="checkbox" checked={autostart} onChange={(e) => { const on = e.target.checked; setAutostart(on); fetch(hub() + '/v1/ultron/autostart', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ on }) }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => setAutostart(!on)); }} /> Abrir o Gemino junto com o Windows</label>
+            <div><button type="button" className="jv-reset" onClick={() => { const u = new SpeechSynthesisUtterance('Teste de som do Gemino. Se você está ouvindo esta frase, o som está funcionando.'); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); }}>Testar som</button><button type="button" className="jv-reset" onClick={async () => { try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const ctx = new AudioContext(); const analyser = ctx.createAnalyser(); ctx.createMediaStreamSource(stream).connect(analyser); const dados = new Uint8Array(analyser.frequencyBinCount); let maior = 0; const inicio = Date.now(); const medir = () => { analyser.getByteTimeDomainData(dados); dados.forEach((v) => { maior = Math.max(maior, Math.abs(v - 128)); }); if (Date.now() - inicio < 4000) { setMicTeste('Fale alguma coisa... ouvindo por 4 segundos'); requestAnimationFrame(medir); } else { stream.getTracks().forEach((tr) => tr.stop()); void ctx.close(); setMicTeste(maior > 8 ? 'Microfone funcionando: ouvi sua voz.' : 'Não ouvi nada. Confira o microfone e fale mais perto.'); } }; medir(); } catch { setMicTeste('Não consegui abrir o microfone. Confira a permissão no navegador.'); } }}>Testar microfone</button>{micTeste && <p className="jv-hint">{micTeste}</p>}</div>
             <label>
               Como devo te chamar?
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="senhor" />
