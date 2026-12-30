@@ -2817,7 +2817,8 @@ export function UltronPage() {
               Apoiar o Gemino ♥
             </button>
           </>)}
-            {settingsTab !== 'geral' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
+            {settingsTab === 'sobre' && (<div><p className="jv-hint">Gemino por Rodrigo Gemino. Baseado no OpenUltron de Nitish, construído sobre o OpenJarvis e outros projetos abertos.</p><p className="jv-hint">G.E.M.I.N.O. — Gestor Eletrônico de Memória, Inteligência, Navegação e Organização.</p><p className="jv-hint">Versão de testes. O Gemino principal é gratuito: cada pessoa usa a própria chave.</p></div>)}
+            {settingsTab !== 'geral' && settingsTab !== 'sobre' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
           </aside>
         </div>
       )}
