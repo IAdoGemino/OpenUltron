@@ -104,7 +104,7 @@ export type Settings = {
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while Gemino speaks interrupts it
   look: Look; // phone: what Gemino opens with; by voice or the button it changes until you close it
-  orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
+  orb: 'neural' | 'classic' | 'esfera'; // neural = v3 particle orb (WebGL), classic = filament web
 };
 
 const DEFAULTS: Settings = {
@@ -176,7 +176,7 @@ function loadSettings(): Settings {
     // Gemino -> Gemino: move old saved settings onto Gemino's voice and colour once.
     if (saved.Gemino !== 4) Object.assign(saved, { Gemino: 4, engine: 'browser', accent: 'Gemino', lang: 'pt-BR' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
-    if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
+    if (saved.orb !== 'neural' && saved.orb !== 'classic' && saved.orb !== 'esfera') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
     if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
     if (!HAS_BROWSER_VOICE && !onNativePhone() && saved.engine === 'browser') saved.engine = 'Gemino'; // it would be silent
@@ -1946,7 +1946,20 @@ export function UltronPage() {
       motionT += Math.min(0.1, webT ? (t - webT) / 1000 : 0) * speed;
       webT = t;
       if (Math.random() < rate * speed) fire(mesh, 1 + Math.floor(lvl * 3), 4);
-      drawSphere(g, mesh, c, size * 0.26, motionT * 1000, lvl, col);
+      if (settingsRef.current.orb === 'esfera') {
+        const img = ((window as any).__geminoLogo ||= Object.assign(new Image(), { src: '/gemino-logo.png' })) as HTMLImageElement;
+        const lado = size * 0.62 * (1 + lvl * 0.05);
+        if (img.complete && img.naturalWidth) {
+          g.save();
+          g.beginPath();
+          g.arc(c, c, lado / 2, 0, Math.PI * 2);
+          g.clip();
+          g.drawImage(img, c - lado / 2, c - lado / 2, lado, lado);
+          g.restore();
+        }
+      } else {
+        drawSphere(g, mesh, c, size * 0.26, motionT * 1000, lvl, col);
+      }
     };
     raf = requestAnimationFrame(frame);
     // Animation frames stop in a background tab, which would stop voice detection
@@ -2569,7 +2582,7 @@ export function UltronPage() {
               <Tip text="O desenho do orbe. O orbe neural é a nuvem de partículas WebGL; o clássico é mais leve e não precisa de WebGL.">
                 <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
                   <option value="neural">Galáxia Neural (nuvem de partículas, reage a cada estado)</option>
-                  <option value="classic">Teia Clássica (mais leve, sem WebGL)</option>
+                  <option value="classic">Teia Clássica (mais leve, sem WebGL)</option><option value="esfera">Esfera Gemino (esfera azul com anel dourado)</option>
                 </select>
               </Tip>
             </label>
