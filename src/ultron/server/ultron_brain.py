@@ -3055,6 +3055,25 @@ async def chaves_testar(request: Request, body: _Chave):
         return {"ok": False, "erro": str(erro)[:120]}
 
 
+
+class _Imagem(BaseModel):
+    prompt: str
+
+@ultron_router.post("/v1/ultron/imagem")
+async def gerar_imagem(request: Request, body: _Imagem):
+    _check(request, json_body=True)
+    import httpx, base64
+    from urllib.parse import quote
+    url = "https://image.pollinations.ai/prompt/" + quote(body.prompt) + "?width=1024&height=1024&nologo=true"
+    try:
+        async with httpx.AsyncClient(timeout=180) as cliente:
+            resposta = await cliente.get(url)
+        if resposta.status_code != 200:
+            return {"ok": False, "status": resposta.status_code, "erro": resposta.text[:200]}
+        return {"ok": True, "imagem": "data:image/jpeg;base64," + base64.b64encode(resposta.content).decode()}
+    except Exception as erro:
+        return {"ok": False, "erro": str(erro)[:200]}
+
 @ultron_router.get("/v1/ultron/autostart")
 def ultron_autostart(request: Request) -> dict[str, bool]:
     _check(request)
