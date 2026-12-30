@@ -297,6 +297,8 @@ export function UltronPage() {
   const [unpaired] = useState(() => onWebPhone() && !loadLink().key);
   const [showSettings, setShowSettings] = useState(unpaired);
   const [settingsTab, setSettingsTab] = useState('geral');
+  const [autostart, setAutostart] = useState(false);
+  useEffect(() => { fetch(hub() + '/v1/ultron/autostart', { headers: authHeaders() }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => undefined); }, []);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>(unpaired ? 'pc' : 'menu'); // phone
   // First run: the setup tour (step VOICE records the owner's voice). null = closed.
   const [tour, setTour] = useState<number | null>(() =>
@@ -2649,6 +2651,7 @@ export function UltronPage() {
             </label>
 
             <label><span>Estilo de fala</span><select value={settings.speechStyle} onChange={(e) => update({ speechStyle: e.target.value as Settings['speechStyle'] })}><option value="mordomo">Mordomo (educado e preciso)</option><option value="direto">Direto e objetivo</option><option value="amigavel">Amigável e próximo</option></select></label>
+            <label className="jv-check"><input type="checkbox" checked={autostart} onChange={(e) => { const on = e.target.checked; setAutostart(on); fetch(hub() + '/v1/ultron/autostart', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ on }) }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => setAutostart(!on)); }} /> Abrir o Gemino junto com o Windows</label>
             <label>
               Como devo te chamar?
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="senhor" />

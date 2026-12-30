@@ -2962,6 +2962,46 @@ def ultron_set_accessibility(req: _Accessibility, request: Request) -> dict[str,
     return {"adhd": req.adhd}
 
 
+
+class _Autostart(BaseModel):
+    on: bool
+
+
+def _autostart_on() -> bool:
+    if sys.platform != "win32":
+        return False
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run") as k:
+            winreg.QueryValueEx(k, "Gemino")
+            return True
+    except OSError:
+        return False
+
+
+@ultron_router.get("/v1/ultron/autostart")
+def ultron_autostart(request: Request) -> dict[str, bool]:
+    _check(request)
+    return {"on": _autostart_on()}
+
+
+@ultron_router.post("/v1/ultron/autostart")
+def ultron_set_autostart(req: _Autostart, request: Request) -> dict[str, bool]:
+    _check(request, json_body=True)
+    if sys.platform == "win32":
+        import winreg
+
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run") as k:
+            if req.on:
+                exe = sys.executable.replace("python.exe", "pythonw.exe")
+                winreg.SetValueEx(k, "Gemino", 0, winreg.REG_SZ, f'"{exe}" -m ultron.ultron_desktop')
+            else:
+                try:
+                    winreg.DeleteValue(k, "Gemino")
+                except FileNotFoundError:
+                    pass
+    return {"on": _autostart_on()}
 @ultron_router.get("/v1/ultron/actions")
 def ultron_actions(request: Request, limit: int = 100) -> dict[str, Any]:
     _check(request)
