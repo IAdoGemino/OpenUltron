@@ -293,6 +293,7 @@ export function UltronPage() {
   // Web app without a key yet: open where the key goes.
   const [unpaired] = useState(() => onWebPhone() && !loadLink().key);
   const [showSettings, setShowSettings] = useState(unpaired);
+  const [settingsTab, setSettingsTab] = useState('geral');
   const [settingsPage, setSettingsPage] = useState<SettingsPage>(unpaired ? 'pc' : 'menu'); // phone
   // First run: the setup tour (step VOICE records the owner's voice). null = closed.
   const [tour, setTour] = useState<number | null>(() =>
@@ -2510,6 +2511,8 @@ export function UltronPage() {
               </button>
             </div>
 
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{[['geral', 'Geral'], ['permissoes', 'Permissões'], ['chave', 'Chave do Google'], ['voz', 'Voz personalizada'], ['spotify', 'Spotify'], ['sobre', 'Sobre']].map(([id, rotulo]) => (<button key={id} className={settingsTab === id ? 'jv-reset on' : 'jv-reset'} onClick={() => setSettingsTab(id)}>{rotulo}</button>))}</div>
+            {settingsTab === 'geral' && (<>
             {adhd !== null && (
               <fieldset>
                 <legend>Accessibility</legend>
@@ -2809,6 +2812,8 @@ export function UltronPage() {
             <button className="jv-reset" onClick={() => (setShowSettings(false), openSupport())}>
               Apoiar o Gemino ♥
             </button>
+          </>)}
+            {settingsTab !== 'geral' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
           </aside>
         </div>
       )}
