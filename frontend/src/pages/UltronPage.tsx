@@ -68,7 +68,7 @@ const ACCENTS = {
 type Accent = keyof typeof ACCENTS;
 
 const KOKORO_VOICES = [
-  ['bm_george', 'George — British male'],
+  ['bm_george', 'George — masculino britânico'],
   ['bm_lewis', 'Lewis — British male'],
   ['bf_emma', 'Emma — British female'],
   ['bf_isabella', 'Isabella — British female'],
@@ -192,7 +192,7 @@ function systemPrompt(s: Settings, brief = false): string {
       `It is ${new Date().toLocaleString()}.`
     );
   return (
-    'Your name is Gemino: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
+    'Seu nome is Gemino: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
     'If asked who you are or who made you, say exactly: I am Gemino, an Artificial Intelligence created by your creator. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
@@ -501,7 +501,7 @@ export function UltronPage() {
     setToolMenu(false);
     document.getElementById('jv-input')?.focus();
   };
-  // Owner lock: when on, only this window can change or restart Gemino.
+  // Trava do dono: when on, only this window can change or restart Gemino.
   const [locked, setLocked] = useState(() => !!localStorage.getItem('Gemino.owner'));
   // Kept on the PC, so it also applies to the desktop voice and Telegram. null: no PC to ask.
   const [adhd, setAdhd] = useState<boolean | null>(null);
@@ -922,7 +922,7 @@ export function UltronPage() {
     r.onerror = (e: any) => {
       console.warn('[Gemino] speech recognition error:', e.error, e.message);
       if (!['no-speech', 'aborted'].includes(e.error)) {
-        setLog((l) => [...l, { role: 'SYSTEM', text: `Speech recognition: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
+        setLog((l) => [...l, { role: 'SYSTEM', text: `Reconhecimento de voz: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
       }
       if (e.error === 'network' && ++netErrRef.current < 3) {
         retryMs = 1000; // internet blip: retry the browser recognizer first
@@ -1595,7 +1595,7 @@ export function UltronPage() {
       streamRef.current = stream;
       micAnalyserRef.current = mic;
       vadRef.current.floor = 0.01;
-      // Say so now rather than on the next 4 s poll: until the server knows, the
+      // Diga so now rather than on the next 4 s poll: until the server knows, the
       // desktop app's own mic may take this same sentence and answer it twice (#227).
       pollRef.current?.();
       if (phaseRef.current === 'idle') resume();
@@ -1981,7 +1981,7 @@ export function UltronPage() {
       )}
       {headKept.current && (
         <div className="jv-humanoid" style={covered || look !== 'humanoid' ? { display: 'none' } : shown !== look ? { opacity: 0 } : undefined} aria-hidden>
-          <iframe ref={humanoidRef} src={`${humanoidOrigin}/sentinel/index.html`} title="Gemino humanoid" tabIndex={-1}
+          <iframe ref={humanoidRef} src={`${humanoidOrigin}/sentinel/index.html`} title="Humanoide do Gemino" tabIndex={-1}
             // its own opaque origin: code it loads from the CDN can never call Gemino's API
             sandbox="allow-scripts"
             // Android shows a blank white page until it has loaded
@@ -2051,7 +2051,7 @@ export function UltronPage() {
                   {stats.gpu && <Meter label="Graphics" pct={stats.gpu.util} value={`${Math.round(stats.gpu.util)}%`} />}
                 </div>
                 <dl>
-                  <dt>Brain</dt>
+                  <dt>Cérebro</dt>
                   <dd>{stats.model ? stats.model.split('/').pop() : 'Cloud'}</dd>
                   <dt>Running for</dt>
                   <dd>{uptime(stats.uptime_s)}</dd>
@@ -2095,7 +2095,7 @@ export function UltronPage() {
             </span>
           )}
           <Clock />
-          <Tip text="MODO VISÃO: show Gemino anything through your webcam" side="bottom">
+          <Tip text="MODO VISÃO: mostre qualquer coisa ao Gemino pela sua webcam" side="bottom">
             <button
               className={`jv-icon jv-vision-btn ${vision ? 'jv-icon-on' : ''}`}
               onClick={() => setVision((v) => !v)}
@@ -2105,24 +2105,24 @@ export function UltronPage() {
               <Eye size={18} />
             </button>
           </Tip>
-          <Tip text="Activity log: every tool Gemino used, newest first, with secrets hidden" side="bottom">
+          <Tip text="Registro de atividades: todas as ferramentas que o Gemino usou, as mais novas primeiro, com os segredos escondidos" side="bottom">
             <button className="jv-icon" onClick={openActions} aria-label="Activity log">
               <History size={18} />
             </button>
           </Tip>
-          <Tip text="Settings: look, voice, language, privacy and which AI answers" side="bottom">
+          <Tip text="Configurações: visual, voz, idioma, privacidade e qual IA responde" side="bottom">
             <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label="Settings">
               <Settings2 size={18} />
             </button>
           </Tip>
-          <Tip text="Exit voice mode (Esc)" side="left">
+          <Tip text="Sair do modo de voz (Esc)" side="left">
             <button
               className="jv-icon"
               onClick={() => {
                 shutdown();
                 navigate('/');
               }}
-              aria-label="Exit voice mode (Esc)"
+              aria-label="Sair do modo de voz (Esc)"
             >
               <X size={18} />
             </button>
@@ -2164,7 +2164,7 @@ export function UltronPage() {
         </aside>
 
         <div className="jv-core-wrap">
-          <button className="jv-core" onClick={onCore} aria-label={phase === 'idle' ? 'Start listening' : phase === 'listening' ? 'Stop listening' : 'Interrupt'}>
+          <button className="jv-core" onClick={onCore} aria-label={phase === 'idle' ? 'Start listening' : phase === 'listening' ? 'Parar de ouvir' : 'Interrupt'}>
             <svg viewBox="0 0 400 400" className="jv-rings" aria-hidden>
               <g className="r1"><circle cx="200" cy="200" r="192" strokeWidth="9" strokeDasharray="1.4 5.3" opacity=".55" /></g>
               <g className="r1"><circle cx="200" cy="200" r="192" strokeWidth="16" strokeDasharray="2.5 98" /></g>
@@ -2184,7 +2184,7 @@ export function UltronPage() {
           </div>
           <div className="jv-mode-pills">
             {!onPhone() && (
-              <Tip text="MÃOS LIVRES mode: start listening automatically without pressing Space.">
+              <Tip text="MODO MÃOS LIVRES: começa a ouvir sozinho, sem apertar Espaço.">
                 <button
                   className={`jv-vis-pill ${settings.autoListen ? 'jv-on' : ''}`}
                   onClick={() => toggleHandsFree(!settings.autoListen)}
@@ -2194,13 +2194,13 @@ export function UltronPage() {
                 </button>
               </Tip>
             )}
-            <Tip text="MODO VISÃO: show Gemino anything through your webcam (one frame per question).">
+            <Tip text="MODO VISÃO: mostre qualquer coisa ao Gemino pela sua webcam (uma imagem por pergunta).">
               <button className={`jv-vis-pill ${vision ? 'jv-on' : ''}`} onClick={() => setVision((v) => !v)} aria-pressed={vision}>
                 <Eye size={16} aria-hidden /> {vision ? 'Exit vision' : 'MODO VISÃO'}
               </button>
             </Tip>
             {!onPhone() && (
-              <Tip text="MODO PILOTO: tell Gemino what to do and it drives your mouse and keyboard. Esc twice stops it.">
+              <Tip text="MODO PILOTO: diga ao Gemino o que fazer e ele controla seu mouse e teclado. Esc duas vezes para.">
                 <button
                   className={`jv-vis-pill ${pilot ? 'jv-on' : ''}`}
                   onClick={togglePilot}
@@ -2370,12 +2370,12 @@ export function UltronPage() {
       </main>
 
       <form className="jv-bar" onSubmit={sendTyped}>
-        <Tip text={listening ? 'Stop listening' : 'Start listening (Space)'}>
-          <button type="button" className={`jv-mic ${listening ? 'on' : ''}`} onClick={onCore} aria-label={listening ? 'Stop listening' : 'Start listening'}>
+        <Tip text={listening ? 'Parar de ouvir' : 'Começar a ouvir (Espaço)'}>
+          <button type="button" className={`jv-mic ${listening ? 'on' : ''}`} onClick={onCore} aria-label={listening ? 'Parar de ouvir' : 'Start listening'}>
             {phase === 'speaking' || phase === 'thinking' ? <Square size={18} /> : listening ? <Mic size={20} /> : <MicOff size={20} />}
           </button>
         </Tip>
-        <Tip text="Tools menu: everything Gemino can use, switched on or off. Type / to filter.">
+        <Tip text="Menu de ferramentas: tudo que o Gemino pode usar, ligado ou desligado. Digite / para filtrar.">
           <button type="button" className="jv-icon jv-toolbtn" onClick={() => setToolMenu((o) => !o)} aria-label="Tools" aria-expanded={toolsOpen}>
             <LayoutGrid size={18} />
           </button>
@@ -2442,7 +2442,7 @@ export function UltronPage() {
       {tour !== null && <UltronTour key={tour} start={tour} onClose={closeTour} />}
       {pilotCard && (
         <SupportBill
-          title="Pilot is a premium feature. You get it free."
+          title="O Piloto é um recurso premium. Para você, é grátis."
           onClose={() => setPilotCard(null)}
           foot={<PilotButton state={pilotCard} onStart={() => (setPilotCard(null), setFlying(true))} />}
         >
@@ -2504,7 +2504,7 @@ export function UltronPage() {
         <div className="jv-scrim" onClick={() => setShowSettings(false)}>
           <aside ref={settingsDialog} tabIndex={-1} className="jv-drawer" role="dialog" aria-modal="true" aria-label="Gemino settings" onClick={(e) => e.stopPropagation()}>
             <div className="jv-drawer-head">
-              <h2>Settings</h2>
+              <h2>Configurações</h2>
               <button className="jv-icon" onClick={() => setShowSettings(false)} aria-label="Close settings">
                 <X size={18} />
               </button>
@@ -2521,7 +2521,7 @@ export function UltronPage() {
             )}
 
             <fieldset>
-              <legend>Theme</legend>
+              <legend>Tema</legend>
               <div className="jv-swatches">
                 {(Object.keys(ACCENTS) as Accent[]).map((k) => (
                   <button
@@ -2537,28 +2537,28 @@ export function UltronPage() {
             </fieldset>
 
             <label>
-              <span>Look</span>
-              <Tip text="How Gemino looks on screen: the orb, or the full-screen humanoid sentinel.">
+              <span>Visual</span>
+              <Tip text="Como o Gemino aparece na tela: o orbe, ou o humanoide sentinela em tela cheia.">
                 <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
-                  <option value="orb">Orb</option>
-                  <option value="humanoid">Humanoid (Sentinel hologram, full screen)</option>
+                  <option value="orb">Orbe</option>
+                  <option value="humanoid">Humanoide (holograma sentinela, tela cheia)</option>
                 </select>
               </Tip>
             </label>
 
             <label>
-              <span>Core</span>
-              <Tip text="The orb renderer. Neural orb is the WebGL particle cloud; Classic web is lighter and needs no WebGL.">
+              <span>Núcleo</span>
+              <Tip text="O desenho do orbe. O orbe neural é a nuvem de partículas WebGL; o clássico é mais leve e não precisa de WebGL.">
                 <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
-                  <option value="neural">Neural orb (red dust cloud, reacts to every state)</option>
-                  <option value="classic">Classic web (lighter, no WebGL)</option>
+                  <option value="neural">Orbe neural (nuvem de poeira vermelha, reage a cada estado)</option>
+                  <option value="classic">Clássico (mais leve, sem WebGL)</option>
                 </select>
               </Tip>
             </label>
 
             <label>
-              <span>Brain</span>
-              <Tip text="Cloud first asks the free cloud router first and falls back to the local Ollama model. Somente local never sends your prompt off this PC (slower).">
+              <span>Cérebro</span>
+              <Tip text="Nuvem primeiro pergunta antes ao roteador gratuito na nuvem e, se falhar, usa o modelo Ollama local. Somente local nunca envia seu pedido para fora deste PC (mais lento).">
                 <select value={settings.model} onChange={(e) => update({ model: e.target.value as Settings['MODELO'] })}>
                   <option value="Gemino-free">Nuvem primeiro (rápido, grátis, automático)</option>
                   <option value="qwen3.5:2b">Somente local (private, slower)</option>
@@ -2567,18 +2567,18 @@ export function UltronPage() {
             </label>
 
             <label>
-              <span>Speech recognition</span>
-              <Tip text="How your speech becomes text. Instant uses the browser recognizer (fast, audio goes to Microsoft/Google). Private runs Whisper locally (2–4 s slower, nothing leaves this PC).">
+              <span>Reconhecimento de voz</span>
+              <Tip text="Como sua fala vira texto. Instantâneo usa o reconhecedor do navegador (rápido, o áudio vai para Microsoft/Google). Privado roda o Whisper no seu PC (2 a 4 segundos mais lento, nada sai daqui).">
                 <select value={settings.ears} onChange={(e) => update({ ears: e.target.value as Settings['OUVIDOS'] })}>
-                  <option value="browser">Instant (browser, live captions; audio goes to Microsoft/Google)</option>
+                  <option value="browser">Instantâneo (navegador, legendas ao vivo; o áudio vai para Microsoft/Google)</option>
                   <option value="whisper">Private (local Whisper, ~2–4 s slower)</option>
                 </select>
               </Tip>
             </label>
 
             <label>
-              <span>Language you speak</span>
-              <Tip text="The language you speak to Gemino in. Hindi makes Gemino reply in Hindi.">
+              <span>Idioma que você fala</span>
+              <Tip text="O idioma em que você fala com o Gemino. Hindi faz o Gemino responder em hindi.">
                 <select value={settings.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
                   <option value="en-IN">English (India)</option>
                   <option value="en-GB">English (UK)</option>
@@ -2590,10 +2590,10 @@ export function UltronPage() {
             </label>
 
             <label>
-              <span>Voice engine</span>
-              <Tip text="How Gemino sounds. Gemino is the deep metallic voice, browser is instant neural voices, Kokoro is local (~3 s per sentence, private).">
+              <span>Motor de voz</span>
+              <Tip text="Como o Gemino soa. Gemino é a voz grave e metálica, navegador são vozes neurais instantâneas, Kokoro é local (cerca de 3 segundos por frase, privado).">
                 <select value={settings.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                  <option value="Gemino">Gemino (deep, metallic)</option>
+                  <option value="Gemino">Gemino (grave, metálica)</option>
                   {HAS_BROWSER_VOICE && <option value="browser">Instant (browser neural voices)</option>}
                   <option value="kokoro">Kokoro (local, ~3 s per sentence)</option>
                 </select>
@@ -2628,64 +2628,64 @@ export function UltronPage() {
             )}
 
             <label>
-              Speaking speed <output>{settings.rate.toFixed(2)}×</output>
+              Velocidade da fala <output>{settings.rate.toFixed(2)}×</output>
               <input type="range" min="0.7" max="1.5" step="0.05" value={settings.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
 
             <label>
-              <span>Replies</span>
-              <Tip text="How long Gemino's spoken answers are: short and snappy, or detailed.">
+              <span>Respostas</span>
+              <Tip text="O tamanho das respostas faladas do Gemino: curtas e diretas, ou detalhadas.">
                 <select value={settings.replyStyle} onChange={(e) => update({ replyStyle: e.target.value as Settings['replyStyle'] })}>
-                  <option value="short">Short and snappy</option>
+                  <option value="short">Curtas e diretas</option>
                   <option value="detailed">Detailed</option>
                 </select>
               </Tip>
             </label>
 
             <label>
-              Gemino calls you
+              Como o Gemino te chama
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
             </label>
 
             <label>
-              Created by (stays on this PC)
-              <input value={settings.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Your name" />
+              Criado por (fica neste PC)
+              <input value={settings.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Seu nome" />
             </label>
 
             <label>
-              Pause before Gemino answers <output>{(settings.pauseMs / 1000).toFixed(1)} s</output>
+              Pausa antes de o Gemino responder <output>{(settings.pauseMs / 1000).toFixed(1)} s</output>
               <input type="range" min="800" max="3000" step="100" value={settings.pauseMs} onChange={(e) => update({ pauseMs: Number(e.target.value) })} />
             </label>
 
             <label className="jv-check">
-              <Tip text="While Gemino is speaking, start talking to interrupt it. Works best with headphones.">
+              <Tip text="Enquanto o Gemino fala, comece a falar para interromper. Funciona melhor com fones.">
                 <input type="checkbox" checked={settings.bargeIn} onChange={(e) => update({ bargeIn: e.target.checked })} />
               </Tip>
-              <span>Interrupt Gemino by talking over it (best with headphones)</span>
+              <span>Interromper o Gemino falando por cima (melhor com fone)</span>
             </label>
 
             <label>
-              Mic sensitivity <output>{['Noisy room', 'Low', 'Normal', 'High', 'Quiet room'][settings.sensitivity - 1]}</output>
+              Sensibilidade do microfone <output>{['Noisy room', 'Low', 'Normal', 'High', 'Quiet room'][settings.sensitivity - 1]}</output>
               <input type="range" min="1" max="5" step="1" value={settings.sensitivity} onChange={(e) => update({ sensitivity: Number(e.target.value) })} />
             </label>
 
             <label className="jv-check">
-              <Tip text="Gemino starts listening on its own after each reply, without pressing Space or the mic button.">
+              <Tip text="O Gemino volta a ouvir sozinho depois de cada resposta, sem apertar Espaço nem o botão do microfone.">
                 <input type="checkbox" checked={!!settings.autoListen} onChange={(e) => toggleHandsFree(e.target.checked)} />
               </Tip>
-              <span>MÃOS LIVRES (start listening automatically without pressing Space)</span>
+              <span>MÃOS LIVRES (começa a ouvir sozinho, sem apertar Espaço)</span>
             </label>
             <label className="jv-check">
-              <Tip text="Only start listening when you say “Gemino”. Follow-up questions within 30 seconds don’t need it again.">
+              <Tip text="Só começa a ouvir quando você diz “Gemino”. Perguntas de continuação em até 30 segundos não precisam repetir.">
                 <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
               </Tip>
-              <span>Say “Gemino” to start (follow-ups within 30 s don’t need it)</span>
+              <span>Diga “Gemino” para começar (continuações em até 30 s não precisam)</span>
             </label>
 
             <fieldset>
-              <legend>Your voice</legend>
+              <legend>Sua voz</legend>
               <button className="jv-reset" onClick={() => (setShowSettings(false), setTour(VOICE))}>
-                Record my voice
+                Gravar minha voz
               </button>
               <button
                 className="jv-reset"
@@ -2696,22 +2696,22 @@ export function UltronPage() {
                     .then(() => (setShowSettings(false), setTour(VOICE)));
                 }}
               >
-                Reset my voice and start fresh
+                Apagar minha voz e recomeçar
               </button>
             </fieldset>
             <fieldset>
-              <legend>Owner lock</legend>
+              <legend>Trava do dono</legend>
               <label className="jv-check">
                 <input type="checkbox" checked={locked} onChange={(e) => toggleOwner(e.target.checked)} />
-                Lock this Gemino to me
+                Travar este Gemino para mim
               </label>
               <p className="jv-hint">
-                On, only this window can change or restart Gemino. A copied build has no key, so it
-                can’t claim to be yours. Off, Gemino runs open for anyone.
+                Ligado, só esta janela pode mudar ou reiniciar o Gemino. A copied build has no key, so it
+                can’t claim to be yours. Desligado, o Gemino fica aberto para qualquer pessoa.
               </p>
             </fieldset>
             <fieldset>
-              <legend>Phone</legend>
+              <legend>Celular</legend>
               <button
                 className="jv-reset"
                 onClick={() =>
@@ -2720,7 +2720,7 @@ export function UltronPage() {
                     .then(setPairing)
                 }
               >
-                Pair my phone
+                Parear meu celular
               </button>
               {pairing && (
                 <p className="jv-hint jv-pair">
@@ -2755,14 +2755,14 @@ export function UltronPage() {
                 className="jv-reset"
                 onClick={() => void fetch('/v1/Gemino/phone', { method: 'DELETE', headers: authHeaders() }).then(() => setPairing(null))}
               >
-                Unpair all phones
+                Desparear todos os celulares
               </button>
               <p className="jv-hint">
-                Unpairing blocks phones from this PC, but AI keys already copied stay on the phone. If a phone is lost, replace your AI keys.
+                Desparear bloqueia os celulares neste PC, mas as chaves de IA já copiadas ficam no celular. Se perder um celular, troque suas chaves de IA.
               </p>
             </fieldset>
             <fieldset>
-              <legend>Supporter</legend>
+              <legend>Apoiador</legend>
               {supporter ? (
                 <p className="jv-hint">
                   ♥ Thank you, {supporter.who}. New features reach you first
@@ -2771,7 +2771,7 @@ export function UltronPage() {
               ) : (
                 <>
                   <label>
-                    Supporter key
+                    Chave de apoiador
                     <input
                       value={supKey}
                       onChange={(e) => (setSupKey(e.target.value), setSupError(''))}
@@ -2780,35 +2780,35 @@ export function UltronPage() {
                     />
                   </label>
                   <button className="jv-reset" disabled={!supKey.trim()} onClick={() => void addKey(supKey)}>
-                    Add key
+                    Adicionar chave
                   </button>
                   <p className="jv-hint">
                     {supError ||
-                      'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
+                      'Apoiadores recebem novidades cerca de seis semanas antes. Todo o resto continua grátis.'}
                   </p>
                 </>
               )}
             </fieldset>
             <fieldset>
-              <legend>Credits</legend>
+              <legend>Créditos</legend>
               <p className="jv-hint">
-                Made by Nitish: <Instagram />
+                Feito por Nitish: <Instagram />
               </p>
               <p className="jv-hint">
-                Built on OpenJarvis and other open projects:{' '}
+                Construído sobre o OpenJarvis e outros projetos abertos:{' '}
                 <a href={`https://${REPO}#credits-openjarvis`} target="_blank" rel="noopener noreferrer">
-                  see them all
+                  veja todos all
                 </a>
               </p>
             </fieldset>
             <button className="jv-reset" onClick={() => (setShowSettings(false), setTour(0))}>
-              Replay the setup tour
+              Repetir o tour de configuração
             </button>
             <button className="jv-reset" onClick={() => update(DEFAULTS)}>
-              Reset to defaults
+              Voltar ao padrão
             </button>
             <button className="jv-reset" onClick={() => (setShowSettings(false), openSupport())}>
-              Support Gemino ♥
+              Apoiar o Gemino ♥
             </button>
           </aside>
         </div>
@@ -2832,7 +2832,7 @@ const Instagram = ({ className }: { className?: string }) => (
       void openKeyPage('instagram').catch(() => undefined);
     }}
   >
-    @{INSTAGRAM} on Instagram
+    @{INSTAGRAM} no Instagram
   </a>
 );
 

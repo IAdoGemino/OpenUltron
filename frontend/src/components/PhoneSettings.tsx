@@ -27,7 +27,7 @@ const TITLES: Record<SettingsPage, string> = {
   voice: 'Voice and language',
   talk: 'Conversation',
   look: 'Look and theme',
-  support: 'Support Gemino',
+  support: 'Apoiar o Gemino',
   about: 'About and help',
   help: 'What you can say',
   notes: 'What’s new',
@@ -121,7 +121,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
             </Card>
             <Card>
-              <Row icon={Heart} name="Support Gemino" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'Gemino is free. Help keep it going'} onClick={() => go('support')} />
+              <Row icon={Heart} name="Apoiar o Gemino" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'Gemino is free. Help keep it going'} onClick={() => go('support')} />
               <Row icon={CircleHelp} name="About and help" now={web ? 'What you can say, privacy, source code' : found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
             </Card>
           </>
@@ -161,16 +161,16 @@ export function PhoneSettings(p: Props) {
         {page === 'voice' && (
           <>
             <label>
-              Language you speak
+              Idioma que você fala
               <select value={s.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
                 {(Object.keys(LANGS) as Settings['lang'][]).map((l) => <option key={l} value={l}>{LANGS[l]}</option>)}
               </select>
             </label>
             {p.linked && (
               <label>
-                Voice engine
+                Motor de voz
                 <select value={s.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                  <option value="Gemino">Gemino (deep, metallic)</option>
+                  <option value="Gemino">Gemino (grave, metálica)</option>
                   <option value="browser">Phone voice (instant)</option>
                   <option value="kokoro">Kokoro (your PC, about 3 s per sentence)</option>
                 </select>
@@ -195,7 +195,7 @@ export function PhoneSettings(p: Props) {
               </label>
             )}
             <label>
-              <span>Speaking speed <output>{s.rate.toFixed(2)}×</output></span>
+              <span>Velocidade da fala <output>{s.rate.toFixed(2)}×</output></span>
               <input type="range" min="0.7" max="1.5" step="0.05" value={s.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
             <Card>
@@ -208,12 +208,12 @@ export function PhoneSettings(p: Props) {
           <>
             <Pick name="Replies" now={s.replyStyle} from={[['short', 'Short'], ['detailed', 'Detailed']]} onPick={(v) => update({ replyStyle: v })} />
             <label>
-              Gemino calls you
+              Como o Gemino te chama
               <input value={s.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
             </label>
             <label>
               Who made it, when someone asks
-              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Your name" />
+              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Seu nome" />
               <small>Stays on this phone.</small>
             </label>
             {p.adhd !== null && (
@@ -259,8 +259,8 @@ export function PhoneSettings(p: Props) {
               <Row name="What you can say" now="Examples for everything Gemino does" onClick={() => go('help')} />
             </Card>
             <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Nitish and contributors']]} />
-            <h3>Credits</h3>
-            <Links from={[['instagram', 'Made by Nitish', '@mrashwathama on Instagram'], ...(web ? [] : [['credits', 'Open projects', 'What Pilot builds on'] as ['credits', string, string]])]} />
+            <h3>Créditos</h3>
+            <Links from={[['instagram', 'Made by Nitish', '@mrashwathama no Instagram'], ...(web ? [] : [['credits', 'Open projects', 'What Pilot builds on'] as ['credits', string, string]])]} />
             <Reset onReset={p.onReset} />
           </>
         )}
@@ -375,18 +375,18 @@ function Support({ supporter, onKey, onSupport }: { supporter: Props['supporter'
   return (
     <>
       <p className="jv-hint">Gemino is free and open source. A small tip pays for the time that goes into it.</p>
-      <button className="jv-reset jv-go" onClick={onSupport}>Support Gemino</button>
+      <button className="jv-reset jv-go" onClick={onSupport}>Apoiar o Gemino</button>
       {supporter ? (
         <p className="jv-hint">Thank you, {supporter.who}. New features reach you first{supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.</p>
       ) : (
         <form onSubmit={(e) => (e.preventDefault(), void onKey(key).then((ok) => setBad(!ok)))}>
           <label>
-            Supporter key
+            Chave de apoiador
             <input value={key} onChange={(e) => (setKey(e.target.value), setBad(false))} placeholder="PRO1...." spellCheck={false} autoCapitalize="none" />
           </label>
-          <button className="jv-reset" disabled={!key.trim()}>Add key</button>
+          <button className="jv-reset" disabled={!key.trim()}>Adicionar chave</button>
           <p className="jv-hint" role="status">
-            {bad ? 'That key is not valid, or it has run out.' : 'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
+            {bad ? 'That key is not valid, or it has run out.' : 'Apoiadores recebem novidades cerca de seis semanas antes. Todo o resto continua grátis.'}
           </p>
         </form>
       )}
