@@ -2068,14 +2068,11 @@ export function UltronPage() {
         <div>
           <div className="jv-brand">G·E·M·I·N·O</div>
           <div className="jv-sub">
-            {link === 'pc' ? 'INTERFACE NEURAL · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
+            {link === 'pc' ? 'INTERFACE NEURAL · online' : link === 'synced' ? 'Celular · ligado ao PC' : 'Celular · sozinho'}
           </div>
-          <a className="jv-credit" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
-            Open Gemino · {REPO}
-          </a>
           {brain && (
-            <div className="jv-deps" aria-label="Connections" title={healthTitle(brain)}>
-              <span className={brain.ok ? 'ok' : 'bad'}>Brain: {brainName(brain)}</span>
+            <div className="jv-deps" aria-label="Conexões" title={healthTitle(brain)}>
+              <span className={brain.ok ? 'ok' : 'bad'}>Cérebro: {brainName(brain)}</span>
               <span className={brain.omniroute.status === 'down' ? 'off' : 'ok'}>OmniRoute: {brain.omniroute.text}</span>
               <span className={brain.mode === 'none' ? 'bad' : 'ok'}>Mode: {modeName(brain.mode)}</span>
               <span className={brain.mic.status === 'problem' ? 'bad' : brain.mic.status === 'unknown' ? 'off' : 'ok'}>Mic: {micName(brain.mic.status)}</span>
