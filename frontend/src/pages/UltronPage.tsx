@@ -2223,11 +2223,7 @@ export function UltronPage() {
               <Eye size={18} />
             </button>
           </Tip>
-          <Tip text="Registro de atividades: todas as ferramentas que o Gemino usou, as mais novas primeiro, com os segredos escondidos" side="bottom">
-            <button className="jv-icon" onClick={openActions} aria-label="Activity log">
-              <History size={18} />
-            </button>
-          </Tip>
+          
           <Tip text="Configurações: visual, voz, idioma, privacidade e qual IA responde" side="bottom">
             <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label="Settings">
               <Settings2 size={18} />
@@ -3351,7 +3347,7 @@ const CSS = `
 .jv-mic{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
 .jv-mic.on{background:var(--acc);color:#001018;border-color:var(--acc);box-shadow:0 0 18px color-mix(in srgb,var(--acc) 60%,transparent)}
 .jv-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;z-index:10;animation:jv-fade .2s ease-out}
-.jv-drawer{width:min(380px,100%);height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:20px 22px;background:#061118;border-left:1px solid var(--line);animation:jv-slide .25s ease-out}
+.jv-drawer{width:min(880px,96%);height:min(86%,900px);margin:auto;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:22px 26px;background:#061118;border:1px solid var(--line);border-radius:16px;animation:jv-slide .25s ease-out}
 .jv-drawer-head{display:flex;justify-content:space-between;align-items:center}
 .jv-actions{width:min(520px,100%)}
 .jv-actions ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
