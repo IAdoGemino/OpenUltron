@@ -289,7 +289,7 @@ export async function fetchServerInfo(): Promise<ServerInfo> {
 /** The active brain + local model wiring, for an error report's Diagnostics section. */
 export async function fetchUltronDiagnostics(): Promise<Record<string, unknown> | null> {
   try {
-    const res = await apiFetch('/v1/Gemino/diagnostics');
+    const res = await apiFetch('/v1/ultron/diagnostics');
     if (!res.ok) return null;
     const data: unknown = await res.json();
     return data && typeof data === 'object' ? (data as Record<string, unknown>) : null;

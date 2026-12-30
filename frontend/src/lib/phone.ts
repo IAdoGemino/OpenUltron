@@ -121,7 +121,7 @@ export const hub = (): string => (onNativePhone() && synced ? loadLink().address
 /** The local model set on the PC (OMNIROUTE_LOCAL_FALLBACK), else `fallback` (#520). */
 export async function localModel(fallback: string): Promise<string> {
   try {
-    const r = await fetch(`${hub()}/v1/Gemino/diagnostics`, { headers: authHeaders() });
+    const r = await fetch(`${hub()}/v1/ultron/diagnostics`, { headers: authHeaders() });
     const name: unknown = r.ok && (await r.json()).local_model;
     return typeof name === 'string' && name ? name : fallback;
   } catch {
@@ -138,7 +138,7 @@ export async function checkLink(): Promise<boolean> {
   let ok = false;
   if ((web || (safeAddress && !standalone)) && key) {
     try {
-      const r = await fetch(`${web ? '' : safeAddress}/v1/Gemino/phone`, {
+      const r = await fetch(`${web ? '' : safeAddress}/v1/ultron/phone`, {
         headers: { 'X-Gemino-Phone': key },
         signal: AbortSignal.timeout(3000),
       });
@@ -166,7 +166,7 @@ function readQueue(): HistoryEntry[] {
 
 async function postHistory(entries: HistoryEntry[], headers: Record<string, string>): Promise<boolean> {
   try {
-    const r = await fetch(`${hub()}/v1/Gemino/history`, {
+    const r = await fetch(`${hub()}/v1/ultron/history`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({ entries }),
@@ -205,7 +205,7 @@ export async function logTurn(user: string, reply: string): Promise<void> {
 export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
   if (!isSynced()) return readQueue().slice(-limit);
   try {
-    const r = await fetch(`${hub()}/v1/Gemino/history?limit=${limit}`, { headers: authHeaders() });
+    const r = await fetch(`${hub()}/v1/ultron/history?limit=${limit}`, { headers: authHeaders() });
     const entries = r.ok ? ((await r.json()).entries as HistoryEntry[] | undefined) : undefined;
     return entries ? [...entries, ...readQueue()].slice(-limit) : []; // with what still waits for the PC
   } catch {

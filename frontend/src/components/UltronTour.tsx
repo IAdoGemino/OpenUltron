@@ -28,7 +28,7 @@ export function loadVoice(onOk: (v: NonNullable<Voice>) => void, onErr: (why: st
   let timer = 0;
   let gone = false;
   const load = () =>
-    fetch('/v1/Gemino/voice', { headers: authHeaders() })
+    fetch('/v1/ultron/voice', { headers: authHeaders() })
       .then(async (r) => {
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `error ${r.status}`);
         return r.json();
@@ -221,7 +221,7 @@ function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: 
     clips.forEach((c, i) => c && form.append(`clip${i}`, c.blob, `clip${i}.webm`));
     setStatus('Learning your voice…');
     try {
-      const r = await fetch('/v1/Gemino/voice', { method: 'POST', headers: authHeaders(), body: form });
+      const r = await fetch('/v1/ultron/voice', { method: 'POST', headers: authHeaders(), body: form });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.detail || `error ${r.status}`);
       setEnrolled(true);
@@ -233,7 +233,7 @@ function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: 
   };
 
   const forget = async () => {
-    await fetch('/v1/Gemino/voice', { method: 'DELETE', headers: authHeaders() }).catch(() => undefined);
+    await fetch('/v1/ultron/voice', { method: 'DELETE', headers: authHeaders() }).catch(() => undefined);
     setEnrolled(false);
     setStatus('Forgotten. I answer any voice until you record again.');
   };

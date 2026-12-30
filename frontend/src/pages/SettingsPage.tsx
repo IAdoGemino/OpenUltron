@@ -306,14 +306,14 @@ export function SettingsPage() {
   const updateSettings = useAppStore((s) => s.updateSettings);
   const [avatar, setAvatar] = useState('orb');
   useEffect(() => {
-    fetch('/v1/Gemino/presence', { headers: authHeaders() })
+    fetch('/v1/ultron/presence', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.look && setAvatar(d.look))
       .catch(() => {});
   }, []);
   const switchAvatar = (look: string) => {
     setAvatar(look);
-    fetch(`/v1/Gemino/sentinel?on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
+    fetch(`/v1/ultron/sentinel?on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
     showSaved();
   };
   const conversations = useAppStore((s) => s.conversations);

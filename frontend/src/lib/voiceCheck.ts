@@ -2,7 +2,7 @@
  * "Is the owner talking?" for one utterance of the Gemino window.
  *
  * The browser ears and the local Whisper ears both cut the sentence out of the ring
- * buffer of raw mic audio, and POST it as raw 16-bit mono PCM to /v1/Gemino/voice/check, which answers { owner, score, too_short? }.
+ * buffer of raw mic audio, and POST it as raw 16-bit mono PCM to /v1/ultron/voice/check, which answers { owner, score, too_short? }.
  *
  * The server decides about short clips too: normally they pass (they can't be
  * judged), but while a send/post/PC action waits for a yes they don't (#81).
@@ -22,7 +22,7 @@ const CHECK_TIMEOUT_MS = 2000;
 /** Server voice check of raw 16-bit mono PCM at `rate` Hz. */
 export async function checkOwnerPcm(pcm: Int16Array<ArrayBuffer>, rate: number): Promise<Verdict> {
   try {
-    const r = await fetch(`${hub()}/v1/Gemino/voice/check?rate=${rate}&conv=${conversation()}`, {
+    const r = await fetch(`${hub()}/v1/ultron/voice/check?rate=${rate}&conv=${conversation()}`, {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/octet-stream' }),
       body: pcm,

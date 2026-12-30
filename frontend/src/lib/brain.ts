@@ -82,7 +82,7 @@ export const forgetPaidPcKeys = (): void => {
 export async function copyPcKeys(address: string, key: string, includePaid = false): Promise<boolean> {
   try {
     const query = includePaid ? '?paid=1' : '';
-    const r = await fetch(`${address}/v1/Gemino/phone/keys${query}`, {
+    const r = await fetch(`${address}/v1/ultron/phone/keys${query}`, {
       headers: { 'X-Gemino-Phone': key },
       signal: AbortSignal.timeout(5000),
     });

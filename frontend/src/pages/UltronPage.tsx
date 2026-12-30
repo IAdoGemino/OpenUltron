@@ -164,7 +164,7 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('Gemino.settings') || '{}');
     // Gemino -> Gemino: move old saved settings onto Gemino's voice and colour once.
-    if (saved.Gemino !== 3) Object.assign(saved, { Gemino: 3, engine: 'Gemino', accent: 'Gemino', lang: 'pt-BR' });
+    if (saved.Gemino !== 4) Object.assign(saved, { Gemino: 4, engine: 'browser', accent: 'Gemino', lang: 'pt-BR' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
@@ -261,7 +261,7 @@ async function* streamTokens(url: string, body: object, signal: AbortSignal, hea
 
 /** Gemino's voice from the local server (deep neural voice + metallic effect). */
 async function ultronSpeech(text: string, signal?: AbortSignal): Promise<Blob> {
-  const r = await fetch(hub() + '/v1/Gemino/speak', {
+  const r = await fetch(hub() + '/v1/ultron/speak', {
     method: 'POST',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ text: text.slice(0, 1500) }),
@@ -277,11 +277,11 @@ function pickBrowserVoice(name: string): SpeechSynthesisVoice | undefined {
   if (name) return voices.find((v) => v.name === name);
   // Edge ships natural neural voices; prefer a British male, then any en-GB.
   return (
-    voices.find((v) => /Ryan.*Natural|Thomas.*Natural/i.test(v.name)) ||
-    voices.find((v) => /en-GB/i.test(v.lang) && /Natural/i.test(v.name)) ||
-    voices.find((v) => /George|Ryan/i.test(v.name)) ||
-    voices.find((v) => /en-GB/i.test(v.lang)) ||
-    voices.find((v) => /^en/i.test(v.lang))
+    voices.find((v) => /Antonio.*Natural|Antônio.*Natural/i.test(v.name)) ||
+    voices.find((v) => /pt-BR/i.test(v.lang) && /Natural/i.test(v.name)) ||
+    voices.find((v) => /Antonio|Antônio|Francisca/i.test(v.name)) ||
+    voices.find((v) => /pt-BR/i.test(v.lang)) ||
+    voices.find((v) => /^pt/i.test(v.lang))
   );
 }
 
@@ -325,7 +325,7 @@ export function UltronPage() {
   useEffect(() => (pilotCard === 'off' ? whenPilotReady(() => setPilotCard('ready')) : undefined), [pilotCard]);
   const tapPilot = () => (flyingRef.current ? setFlying(false) : void pilotState().then(setPilotCard));
   const togglePilot = () =>
-    fetch(`${hub()}/v1/Gemino/pilot?on=${!pilot}`, { method: 'POST', headers: authHeaders() })
+    fetch(`${hub()}/v1/ultron/pilot?on=${!pilot}`, { method: 'POST', headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d) return;
@@ -350,7 +350,7 @@ export function UltronPage() {
   useEffect(() => {
     // the desktop app floats its window small and on top while vision is minimized
     if (IN_APP)
-      void fetch(`${hub()}/v1/Gemino/vision?on=${vision}&mini=${vision && visionFloat === 'app'}`, {
+      void fetch(`${hub()}/v1/ultron/vision?on=${vision}&mini=${vision && visionFloat === 'app'}`, {
         method: 'POST',
         headers: authHeaders(),
       }).catch(() => undefined);
@@ -368,7 +368,7 @@ export function UltronPage() {
   const settingsDialog = useDialogFocus(showSettings && !onPhone());
   const openActions = useCallback(() => {
     setActions([]);
-    fetch(hub() + '/v1/Gemino/actions?limit=150', { headers: authHeaders() })
+    fetch(hub() + '/v1/ultron/actions?limit=150', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : { actions: [] }))
       .then((d) => setActions(d.actions))
       .catch(() => setActions([]));
@@ -473,7 +473,7 @@ export function UltronPage() {
   const toolFilter = draft.startsWith('/') ? draft.slice(1).trim().toLowerCase() : '';
   const shownTools = tools.filter((t) => `${t.name} ${t.description}`.toLowerCase().includes(toolFilter));
   const loadTools = useCallback(() => {
-    fetch(hub() + '/v1/Gemino/tools', { headers: authHeaders() })
+    fetch(hub() + '/v1/ultron/tools', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
       .then((all: { name: string; description: string; group: string; on: boolean }[]) =>
         setTools(all.map((t) => ({ ...t, group: t.group.replace(/_tools$|_control$/, '').replace(/_/g, ' ') }))),
@@ -486,7 +486,7 @@ export function UltronPage() {
   // The box shows what the server has: a refused or failed switch is read back.
   const switchTool = (name: string, on: boolean) => {
     setTools((all) => all.map((t) => (t.name === name ? { ...t, on } : t)));
-    fetch(hub() + '/v1/Gemino/tools', {
+    fetch(hub() + '/v1/ultron/tools', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ name, on }),
@@ -507,14 +507,14 @@ export function UltronPage() {
   const [adhd, setAdhd] = useState<boolean | null>(null);
   useEffect(() => {
     if (!showSettings) return;
-    fetch(hub() + '/v1/Gemino/accessibility', { headers: authHeaders() })
+    fetch(hub() + '/v1/ultron/accessibility', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setAdhd(d ? !!d.adhd : null))
       .catch(() => setAdhd(null));
   }, [showSettings]);
   const toggleAdhd = (on: boolean) => {
     setAdhd(on);
-    fetch(hub() + '/v1/Gemino/accessibility', {
+    fetch(hub() + '/v1/ultron/accessibility', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ adhd: on }),
@@ -524,7 +524,7 @@ export function UltronPage() {
   };
   const toggleOwner = useCallback((on: boolean) => {
     if (on) {
-      void fetch(hub() + '/v1/Gemino/owner', { method: 'POST', headers: authHeaders() })
+      void fetch(hub() + '/v1/ultron/owner', { method: 'POST', headers: authHeaders() })
         .then((r) => r.json())
         .then((d) => {
           if (d.key) localStorage.setItem('Gemino.owner', d.key);
@@ -532,7 +532,7 @@ export function UltronPage() {
         })
         .catch(() => undefined);
     } else {
-      void fetch(hub() + '/v1/Gemino/owner', { method: 'DELETE', headers: authHeaders() })
+      void fetch(hub() + '/v1/ultron/owner', { method: 'DELETE', headers: authHeaders() })
         .then(() => {
           localStorage.removeItem('Gemino.owner');
           setLocked(false);
@@ -547,7 +547,7 @@ export function UltronPage() {
   // Active bug-bounty session + findings, refreshed often (they grow during recon).
   useEffect(() => {
     const load = () =>
-      fetch(hub() + '/v1/Gemino/bugbounty', { headers: authHeaders() })
+      fetch(hub() + '/v1/ultron/bugbounty', { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => d && setBounty(d))
         .catch(() => undefined);
@@ -581,7 +581,7 @@ export function UltronPage() {
   const [brain, setBrain] = useState<Health | null>(null);
   useEffect(() => {
     const load = () =>
-      fetch(hub() + '/v1/Gemino/health', { headers: authHeaders() })
+      fetch(hub() + '/v1/ultron/health', { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: Health | null) => d && setBrain(d))
         .catch(() => undefined);
@@ -602,7 +602,7 @@ export function UltronPage() {
     const load = async () => {
       let status = 0;
       try {
-        const r = await fetch(hub() + '/v1/Gemino/stats', { headers: authHeaders() });
+        const r = await fetch(hub() + '/v1/ultron/stats', { headers: authHeaders() });
         status = r.status;
         const d: Stats | null = r.ok ? await r.json() : null;
         if (alive && d) {
@@ -699,7 +699,7 @@ export function UltronPage() {
   const setLook = (v: Look) => {
     setLookState(v);
     if (onPhone()) return; // the phone's look is its own
-    fetch(`${hub()}/v1/Gemino/sentinel?on=${v === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => undefined);
+    fetch(`${hub()}/v1/ultron/sentinel?on=${v === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => undefined);
   };
 
   // The humanoid follows this window's voice, or the desktop app's wake-word voice when this window is idle.
@@ -730,7 +730,7 @@ export function UltronPage() {
     };
     const fast = setInterval(push, 150);
     const slow = setInterval(() => {
-      fetch(hub() + '/v1/Gemino/presence', { headers: authHeaders() })
+      fetch(hub() + '/v1/ultron/presence', { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { desktop = DESKTOP[d?.state] ?? 'idle'; push(true); })
         .catch(() => undefined);
@@ -1174,7 +1174,7 @@ export function UltronPage() {
       const looked = onNativePhone() && !isSynced() ? (visionRef.current ? '' : HANDS_NOTE) + memoryNote() + (await facts(text, abort.signal)) : '';
       if (runId !== runIdRef.current) return;
       const language = replyIn(text, s.lang);
-      const messages = [{ role: 'SYSTEM', content: systemPrompt(s) + looked + language }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
+      const messages = [{ role: 'system', content: systemPrompt(s) + looked + language }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
 
       // Sentences are voiced as soon as they complete, in order, so speech
       // starts long before the whole reply has been generated.
@@ -1283,7 +1283,7 @@ export function UltronPage() {
       let lastError = '';
       if (s.model !== LOCAL_MODEL && isSynced()) {
         try {
-          const r = await fetch(hub() + '/v1/Gemino/reply/stream', {
+          const r = await fetch(hub() + '/v1/ultron/reply/stream', {
             method: 'POST',
             headers: authHeaders({ 'Content-Type': 'application/json' }),
             // events: status frames (effort, tool use) for the orb, mixed into the text
@@ -1320,7 +1320,7 @@ export function UltronPage() {
                 steps: detail?.steps,
                 provider: detail?.provider,
                 model: detail?.model || s.model,
-                backend: 'Gemino brain (/v1/Gemino/reply/stream)',
+                backend: 'Gemino brain (/v1/ultron/reply/stream)',
                 error: detail?.error,
               });
               // The wiring goes in the report's Diagnostics section, so a maintainer
@@ -1368,7 +1368,7 @@ export function UltronPage() {
         setLocal(route.name === 'Gemma');
         try {
           // Gemma gets the short rules and no worked example: every word costs it time.
-          const asked = route.name === 'Gemma' ? [{ role: 'SYSTEM', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
+          const asked = route.name === 'Gemma' ? [{ role: 'system', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
           for await (const delta of answer(route, asked, image, abort.signal)) {
             if (runId !== runIdRef.current) return;
             feed(delta);
@@ -1456,7 +1456,7 @@ export function UltronPage() {
     const tick = () => {
       // While the setup records your voice the desktop app must not answer it either.
       const listening = hudListening(!!streamRef.current || tourRef.current !== null);
-      fetch(`${hub()}/v1/Gemino/events?client=hud&listening=${listening}`, { headers: authHeaders() })
+      fetch(`${hub()}/v1/ultron/events?client=hud&listening=${listening}`, { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (!onPhone() && (d?.look === 'humanoid' || d?.look === 'orb')) setLookState(d.look);
@@ -2606,7 +2606,7 @@ export function UltronPage() {
                 <select value={settings.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
                   <option value="">Auto (best British voice)</option>
                   {voices
-                    .filter((v) => /^en/i.test(v.lang))
+                    .filter((v) => /^pt/i.test(v.lang))
                     .map((v) => (
                       <option key={v.name} value={v.name}>
                         {v.name.replace(/^Microsoft /, '')} · {v.lang}
@@ -2691,7 +2691,7 @@ export function UltronPage() {
                 className="jv-reset"
                 onClick={() => {
                   // start fresh: delete the voiceprint, then record a new one
-                  void fetch(hub() + '/v1/Gemino/voice', { method: 'DELETE', headers: authHeaders() })
+                  void fetch(hub() + '/v1/ultron/voice', { method: 'DELETE', headers: authHeaders() })
                     .catch(() => undefined)
                     .then(() => (setShowSettings(false), setTour(VOICE)));
                 }}
@@ -2714,7 +2714,7 @@ export function UltronPage() {
               <button
                 className="jv-reset"
                 onClick={() =>
-                  void fetch('/v1/Gemino/phone', { method: 'POST', headers: authHeaders() })
+                  void fetch('/v1/ultron/phone', { method: 'POST', headers: authHeaders() })
                     .then((r) => r.json())
                     .then(setPairing)
                 }
@@ -2752,7 +2752,7 @@ export function UltronPage() {
               )}
               <button
                 className="jv-reset"
-                onClick={() => void fetch('/v1/Gemino/phone', { method: 'DELETE', headers: authHeaders() }).then(() => setPairing(null))}
+                onClick={() => void fetch('/v1/ultron/phone', { method: 'DELETE', headers: authHeaders() }).then(() => setPairing(null))}
               >
                 Desparear todos os celulares
               </button>
