@@ -2555,7 +2555,7 @@ export function UltronPage() {
             </fieldset>
 
             <label>
-              <span>Visual</span>
+              <span>Visual — escolher visual (muda na hora)</span>
               <Tip text="Como o Gemino aparece na tela: o orbe, ou o humanoide sentinela em tela cheia.">
                 <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
                   <option value="orb">Orbe</option>
@@ -2568,8 +2568,8 @@ export function UltronPage() {
               <span>Núcleo</span>
               <Tip text="O desenho do orbe. O orbe neural é a nuvem de partículas WebGL; o clássico é mais leve e não precisa de WebGL.">
                 <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
-                  <option value="neural">Orbe neural (nuvem de partículas, reage a cada estado)</option>
-                  <option value="classic">Clássico (mais leve, sem WebGL)</option>
+                  <option value="neural">Galáxia Neural (nuvem de partículas, reage a cada estado)</option>
+                  <option value="classic">Teia Clássica (mais leve, sem WebGL)</option>
                 </select>
               </Tip>
             </label>
