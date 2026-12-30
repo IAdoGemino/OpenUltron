@@ -2518,10 +2518,10 @@ export function UltronPage() {
             {settingsTab === 'geral' && (<>
             {adhd !== null && (
               <fieldset>
-                <legend>Accessibility</legend>
+                <legend>Acessibilidade</legend>
                 <label className="jv-check">
                   <input type="checkbox" checked={adhd} onChange={(e) => toggleAdhd(e.target.checked)} />
-                  ADHD mode (short answers, the next step first, one step at a time)
+                  Modo TDAH (respostas curtas, o próximo passo primeiro, um passo de cada vez)
                 </label>
               </fieldset>
             )}
@@ -2556,7 +2556,7 @@ export function UltronPage() {
               <span>Núcleo</span>
               <Tip text="O desenho do orbe. O orbe neural é a nuvem de partículas WebGL; o clássico é mais leve e não precisa de WebGL.">
                 <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
-                  <option value="neural">Orbe neural (nuvem de poeira vermelha, reage a cada estado)</option>
+                  <option value="neural">Orbe neural (nuvem de partículas, reage a cada estado)</option>
                   <option value="classic">Clássico (mais leve, sem WebGL)</option>
                 </select>
               </Tip>
