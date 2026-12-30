@@ -2706,8 +2706,7 @@ export function UltronPage() {
                 Travar este Gemino para mim
               </label>
               <p className="jv-hint">
-                Ligado, só esta janela pode mudar ou reiniciar o Gemino. A copied build has no key, so it
-                can’t claim to be yours. Desligado, o Gemino fica aberto para qualquer pessoa.
+                Ligado, só esta janela pode mudar ou reiniciar o Gemino. Uma cópia não tem a chave, então não pode se passar por sua. Desligado, o Gemino fica aberto para qualquer pessoa.
               </p>
             </fieldset>
             <fieldset>
@@ -2792,12 +2791,12 @@ export function UltronPage() {
             <fieldset>
               <legend>Créditos</legend>
               <p className="jv-hint">
-                Feito por Nitish: <Instagram />
+                Gemino por Rodrigo Gemino. Baseado no OpenUltron de Nitish
               </p>
               <p className="jv-hint">
                 Construído sobre o OpenJarvis e outros projetos abertos:{' '}
                 <a href={`https://${REPO}#credits-openjarvis`} target="_blank" rel="noopener noreferrer">
-                  veja todos all
+                  veja todos
                 </a>
               </p>
             </fieldset>
