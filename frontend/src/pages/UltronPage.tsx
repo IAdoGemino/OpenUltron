@@ -2628,7 +2628,7 @@ export function UltronPage() {
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{[['geral', 'Geral'], ['permissoes', 'Permissões'], ['chave', 'Chaves'], ['voz', 'Voz personalizada'], ['spotify', 'Spotify'], ['sobre', 'Sobre']].map(([id, rotulo]) => (<button key={id} className={settingsTab === id ? 'jv-reset on' : 'jv-reset'} onClick={() => setSettingsTab(id)}>{rotulo}</button>))}</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{[['geral', 'Geral'], ['permissoes', 'Permissões'], ['chave', 'Chaves'], ['voz', 'Voz personalizada'], ['spotify', 'Spotify'], ['sobre', 'Sobre']].map(([id, rotulo]) => (<button key={id} onClick={() => setSettingsTab(id)} style={settingsTab === id ? {background:'linear-gradient(135deg, rgba(47,155,255,0.35), rgba(232,182,76,0.25))',border:'1px solid #e8b64c',borderRadius:999,color:'#fff',padding:'7px 14px',fontWeight:700,letterSpacing:'0.04em',boxShadow:'0 0 12px rgba(232,182,76,0.35)',cursor:'pointer'} : {background:'rgba(47,155,255,0.08)',border:'1px solid rgba(47,155,255,0.45)',borderRadius:999,color:'#9fd0ff',padding:'7px 14px',fontWeight:600,letterSpacing:'0.04em',cursor:'pointer'}}>{rotulo}</button>))}</div>
             {settingsTab === 'geral' && (<>
             {adhd !== null && (
               <fieldset>
