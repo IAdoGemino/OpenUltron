@@ -112,7 +112,7 @@ const DEFAULTS: Settings = {
   rate: 1.05,
   model: 'Gemino-free',
   replyStyle: 'short',
-  callMe: 'sir',
+  callMe: 'senhor',
   creator: '',
   autoListen: false,
   wakeWord: false,
@@ -2564,7 +2564,7 @@ export function UltronPage() {
               <Tip text="Nuvem primeiro pergunta antes ao roteador gratuito na nuvem e, se falhar, usa o modelo Ollama local. Somente local nunca envia seu pedido para fora deste PC (mais lento).">
                 <select value={settings.model} onChange={(e) => update({ model: e.target.value as Settings['MODELO'] })}>
                   <option value="Gemino-free">Nuvem primeiro (rápido, grátis, automático)</option>
-                  <option value="qwen3.5:2b">Somente local (private, slower)</option>
+                  <option value="qwen3.5:2b">Somente local (privado, mais lento)</option>
                 </select>
               </Tip>
             </label>
@@ -2574,7 +2574,7 @@ export function UltronPage() {
               <Tip text="Como sua fala vira texto. Instantâneo usa o reconhecedor do navegador (rápido, o áudio vai para Microsoft/Google). Privado roda o Whisper no seu PC (2 a 4 segundos mais lento, nada sai daqui).">
                 <select value={settings.ears} onChange={(e) => update({ ears: e.target.value as Settings['OUVIDOS'] })}>
                   <option value="browser">Instantâneo (navegador, legendas ao vivo; o áudio vai para Microsoft/Google)</option>
-                  <option value="whisper">Private (local Whisper, ~2–4 s slower)</option>
+                  <option value="whisper">Privado (Whisper local, 2 a 4 s mais lento)</option>
                 </select>
               </Tip>
             </label>
@@ -2597,7 +2597,7 @@ export function UltronPage() {
               <Tip text="Como o Gemino soa. Gemino é a voz grave e metálica, navegador são vozes neurais instantâneas, Kokoro é local (cerca de 3 segundos por frase, privado).">
                 <select value={settings.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
                   <option value="Gemino">Gemino (grave, metálica)</option>
-                  {HAS_BROWSER_VOICE && <option value="browser">Instant (browser neural voices)</option>}
+                  {HAS_BROWSER_VOICE && <option value="browser">Instantânea (vozes neurais do navegador)</option>}
                   <option value="kokoro">Kokoro (local, ~3 s per sentence)</option>
                 </select>
               </Tip>
@@ -2605,9 +2605,9 @@ export function UltronPage() {
 
             {settings.engine === 'browser' ? (
               <label>
-                Voice
+                Voz
                 <select value={settings.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
-                  <option value="">Auto (best British voice)</option>
+                  <option value="">Automática (melhor voz em português)</option>
                   {voices
                     .filter((v) => /^pt/i.test(v.lang))
                     .map((v) => (
@@ -2619,7 +2619,7 @@ export function UltronPage() {
               </label>
             ) : (
               <label>
-                Voice
+                Voz
                 <select value={settings.kokoroVoice} onChange={(e) => update({ kokoroVoice: e.target.value })}>
                   {KOKORO_VOICES.map(([id, name]) => (
                     <option key={id} value={id}>
@@ -2640,14 +2640,14 @@ export function UltronPage() {
               <Tip text="O tamanho das respostas faladas do Gemino: curtas e diretas, ou detalhadas.">
                 <select value={settings.replyStyle} onChange={(e) => update({ replyStyle: e.target.value as Settings['replyStyle'] })}>
                   <option value="short">Curtas e diretas</option>
-                  <option value="detailed">Detailed</option>
+                  <option value="detailed">Detalhadas</option>
                 </select>
               </Tip>
             </label>
 
             <label>
-              Como o Gemino te chama
-              <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
+              Como devo te chamar?
+              <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="senhor" />
             </label>
 
             <label>
