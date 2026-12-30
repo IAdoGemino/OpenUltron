@@ -364,7 +364,7 @@ export function UltronPage() {
   const [settingsTab, setSettingsTab] = useState('geral');
   const [autostart, setAutostart] = useState(false);
   const [micTeste, setMicTeste] = useState('');
-  useEffect(() => { if (!settings.palmas) return; let stream: MediaStream | null = null; let ctx: AudioContext | null = null; let raf = 0; let palmas = 0; let ultima = 0; let acima = false; navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => { stream = s; ctx = new AudioContext(); const analyser = ctx.createAnalyser(); ctx.createMediaStreamSource(s).connect(analyser); const dados = new Uint8Array(analyser.frequencyBinCount); const medir = () => { analyser.getByteTimeDomainData(dados); let maior = 0; dados.forEach((v) => { maior = Math.max(maior, Math.abs(v - 128)); }); const agora = Date.now(); if (maior > 70 && !acima) { acima = true; if (agora - ultima < 900) { palmas += 1; } else { palmas = 1; } ultima = agora; if (palmas >= 2) { palmas = 0; const u = new SpeechSynthesisUtterance('Bom dia, ' + (settings.callMe || 'senhor') + '. Sistemas online. Em que posso ajudar?'); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } } else if (maior < 30) { acima = false; } raf = requestAnimationFrame(medir); }; medir(); }).catch(() => undefined); return () => { cancelAnimationFrame(raf); stream?.getTracks().forEach((tr) => tr.stop()); if (ctx) void ctx.close(); }; }, [settings.palmas, settings.callMe, settings.palmasYoutube, settings.palmasInicio, settings.palmasSegundos]);
+  useEffect(() => { if (!settings.palmas) return; let stream: MediaStream | null = null; let ctx: AudioContext | null = null; let raf = 0; let palmas = 0; let ultima = 0; let acima = false; navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => { stream = s; ctx = new AudioContext(); const analyser = ctx.createAnalyser(); ctx.createMediaStreamSource(s).connect(analyser); const dados = new Uint8Array(analyser.frequencyBinCount); const medir = () => { analyser.getByteTimeDomainData(dados); let maior = 0; dados.forEach((v) => { maior = Math.max(maior, Math.abs(v - 128)); }); const agora = Date.now(); if (maior > 70 && !acima) { acima = true; if (agora - ultima < 900) { palmas += 1; } else { palmas = 1; } ultima = agora; if (palmas >= 2) { palmas = 0; (window as any).__geminoPulso = Date.now(); const u = new SpeechSynthesisUtterance('Bom dia, ' + (settings.callMe || 'senhor') + '. Sistemas online. Em que posso ajudar?'); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } } else if (maior < 30) { acima = false; } raf = requestAnimationFrame(medir); }; medir(); }).catch(() => undefined); return () => { cancelAnimationFrame(raf); stream?.getTracks().forEach((tr) => tr.stop()); if (ctx) void ctx.close(); }; }, [settings.palmas, settings.callMe, settings.palmasYoutube, settings.palmasInicio, settings.palmasSegundos]);
   useEffect(() => { fetch(hub() + '/v1/ultron/autostart', { headers: authHeaders() }).then((r) => r.json()).then((d) => setAutostart(!!d.on)).catch(() => undefined); }, []);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>(unpaired ? 'pc' : 'menu'); // phone
   // First run: the setup tour (step VOICE records the owner's voice). null = closed.
@@ -2005,13 +2005,13 @@ export function UltronPage() {
       if (Math.random() < rate * speed) fire(mesh, 1 + Math.floor(lvl * 3), 4);
       if (settingsRef.current.orb === 'esfera') {
         const img = ((window as any).__geminoLogo ||= Object.assign(new Image(), { src: '/gemino-logo.png' })) as HTMLImageElement;
-        const ciclo = (Math.sin(motionT * 0.9) + 1) / 2;
+        const ciclo = (Math.sin(motionT * (p === 'thinking' ? 2.6 : 0.9)) + 1) / 2;
         const abertura = ciclo * ciclo;
-        const lado = size * 0.62 * (1 + lvl * 0.05);
+        const pulso = (window as any).__geminoPulso && Date.now() - (window as any).__geminoPulso < 900 ? 1 - (Date.now() - (window as any).__geminoPulso) / 900 : 0; const lado = size * 0.62 * (1 + lvl * 0.12 + pulso * 0.35);
         if (img.complete && img.naturalWidth) {
           for (let i = 0; i < 220; i++) {
-            const ang = (i / 220) * Math.PI * 2 + motionT * (0.12 + (i % 5) * 0.05);
-            const raio = lado * (0.56 + ((i * 37) % 26) / 100) + Math.sin(motionT * 1.3 + i) * size * 0.012;
+            const ang = (i / 220) * Math.PI * 2 + motionT * (p === 'thinking' ? 0.7 : 0.12 + (i % 5) * 0.05);
+            const raio = lado * (0.56 + ((i * 37) % 26) / 100) * (1 + pulso * 0.8) + Math.sin(motionT * 1.3 + i) * size * 0.012;
             const x = c + Math.cos(ang) * raio;
             const y = c + Math.sin(ang) * raio * 0.94;
             g.beginPath();
