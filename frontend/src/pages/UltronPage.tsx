@@ -92,6 +92,13 @@ export type Settings = {
   model: 'Gemino-free' | 'qwen3.5:2b';
   replyStyle: 'short' | 'detailed';
   speechStyle: 'mordomo' | 'direto' | 'amigavel';
+  permArquivos: 'nenhum' | 'ler' | 'gravar' | 'excluir';
+  permProgramas: boolean;
+  permSites: boolean;
+  permEmails: boolean;
+  permDiscos: boolean;
+  permLembretes: boolean;
+  permTela: boolean;
   palmas: boolean;
   palmasYoutube: string;
   palmasInicio: number;
@@ -118,6 +125,13 @@ const DEFAULTS: Settings = {
   model: 'Gemino-free',
   replyStyle: 'short',
   speechStyle: 'mordomo',
+  permArquivos: 'nenhum',
+  permProgramas: true,
+  permSites: true,
+  permEmails: false,
+  permDiscos: false,
+  permLembretes: true,
+  permTela: true,
   palmas: false,
   palmasYoutube: '',
   palmasInicio: 5,
@@ -1948,14 +1962,46 @@ export function UltronPage() {
       if (Math.random() < rate * speed) fire(mesh, 1 + Math.floor(lvl * 3), 4);
       if (settingsRef.current.orb === 'esfera') {
         const img = ((window as any).__geminoLogo ||= Object.assign(new Image(), { src: '/gemino-logo.png' })) as HTMLImageElement;
+        const ciclo = (Math.sin(motionT * 0.9) + 1) / 2;
+        const abertura = ciclo * ciclo;
         const lado = size * 0.62 * (1 + lvl * 0.05);
         if (img.complete && img.naturalWidth) {
-          g.save();
-          g.beginPath();
-          g.arc(c, c, lado / 2, 0, Math.PI * 2);
-          g.clip();
-          g.drawImage(img, c - lado / 2, c - lado / 2, lado, lado);
-          g.restore();
+          for (let i = 0; i < 220; i++) {
+            const ang = (i / 220) * Math.PI * 2 + motionT * (0.12 + (i % 5) * 0.05);
+            const raio = lado * (0.56 + ((i * 37) % 26) / 100) + Math.sin(motionT * 1.3 + i) * size * 0.012;
+            const x = c + Math.cos(ang) * raio;
+            const y = c + Math.sin(ang) * raio * 0.94;
+            g.beginPath();
+            g.arc(x, y, 0.9 + (i % 3) * 0.6 + lvl * 1.8, 0, Math.PI * 2);
+            g.fillStyle = i % 4 === 0 ? 'rgba(255,217,119,0.9)' : 'rgba(120,200,255,0.85)';
+            g.fill();
+          }
+          const pontos = ((window as any).__geminoPontos ||= (() => {
+            const off = document.createElement('canvas');
+            off.width = off.height = 170;
+            const og = off.getContext('2d')!;
+            og.drawImage(img, 0, 0, 170, 170);
+            const dados = og.getImageData(0, 0, 170, 170).data;
+            const lista: { x: number; y: number; cor: string }[] = [];
+            for (let y = 0; y < 170; y++) {
+              for (let x = 0; x < 170; x++) {
+                const i = (y * 170 + x) * 4;
+                const brilho = dados[i] + dados[i + 1] + dados[i + 2];
+                if (brilho > 90) lista.push({ x: x / 170 - 0.5, y: y / 170 - 0.5, cor: `rgb(${dados[i]},${dados[i + 1]},${dados[i + 2]})` });
+              }
+            }
+            return lista;
+          })()) as { x: number; y: number; cor: string }[];
+          pontos.forEach((p, i) => {
+            const ang = motionT * (0.3 + (i % 7) * 0.08) + i;
+            const espalha = abertura * size * (0.08 + ((i * 31) % 26) / 100);
+            const x = c + p.x * lado + Math.cos(ang) * espalha;
+            const y = c + p.y * lado + Math.sin(ang) * espalha;
+            g.beginPath();
+            g.arc(x, y, 1.2 + (i % 3) * 0.5 + lvl * 1.5, 0, Math.PI * 2);
+            g.fillStyle = p.cor;
+            g.fill();
+          });
         }
       } else {
         drawSphere(g, mesh, c, size * 0.26, motionT * 1000, lvl, col);
@@ -2846,8 +2892,52 @@ export function UltronPage() {
               Apoiar o Gemino ♥
             </button>
           </>)}
-            {settingsTab === 'sobre' && (<div><p className="jv-hint">Gemino por Rodrigo Gemino. Baseado no OpenUltron de Nitish, construído sobre o OpenJarvis e outros projetos abertos.</p><p className="jv-hint">G.E.M.I.N.O. — Gestor Eletrônico de Memória, Inteligência, Navegação e Organização.</p><p className="jv-hint">Versão de testes. O Gemino principal é gratuito: cada pessoa usa a própria chave.</p></div>)}
-            {settingsTab !== 'geral' && settingsTab !== 'sobre' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
+            {settingsTab === 'permissoes' && (
+            <fieldset>
+              <legend>Permissões</legend>
+              <p>Escolha o que eu posso fazer no seu computador. Ao mudar, vale na hora.</p>
+              <p><strong>Arquivos e pastas</strong></p>
+              {([
+                ['nenhum', 'Nenhum', 'Não mexe em nenhum arquivo nem pasta.'],
+                ['ler', 'Só ler', 'Vê pastas, procura, abre e lê arquivos. Não muda nada.'],
+                ['gravar', 'Ler e gravar', 'Também cria pastas e documentos, copia, move e renomeia.'],
+                ['excluir', 'Ler, gravar e excluir', 'Também manda arquivos para a Lixeira. Mesmo assim ele sempre pergunta antes de apagar.'],
+              ] as const).map(([valor, titulo, desc]) => (
+                <label key={valor} style={{ display: 'block', marginBottom: 8 }}>
+                  <input type="radio" name="permArquivos" checked={settings.permArquivos === valor} onChange={() => update({ permArquivos: valor })} /> <strong>{titulo}</strong>
+                  <br /><small>{desc}</small>
+                </label>
+              ))}
+              <p><strong>O que mais eu posso fazer</strong></p>
+              {([
+                ['permProgramas', 'Abrir e fechar programas', 'Abre, fecha e lista os programas pelo nome.'],
+                ['permSites', 'Abrir sites e pesquisar', 'Abre sites, pesquisa e lê páginas para resumir.'],
+                ['permEmails', 'Preparar e-mails', 'Deixa o e-mail pronto no seu programa de e-mail. Quem envia é você.'],
+                ['permDiscos', 'Outros discos', 'Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas.'],
+                ['permLembretes', 'Lembretes, anotações e som', 'Cria lembretes e timers, guarda anotações e controla o volume e a música (e o Spotify, se você conectar).'],
+                ['permTela', 'Olhar a tela', 'Vê a sua tela só quando você pede, para explicar o que aparece. Nada é gravado.'],
+              ] as const).map(([chave, titulo, desc]) => (
+                <label key={chave} style={{ display: 'block', marginBottom: 8 }}>
+                  <input type="checkbox" checked={settings[chave]} onChange={(e) => update({ [chave]: e.target.checked } as Partial<Settings>)} /> <strong>{titulo}</strong>
+                  <br /><small>{desc}</small>
+                </label>
+              ))}
+              <p><strong>Sempre bloqueado</strong></p>
+              <p>Isto eu nunca faço, com qualquer permissão:</p>
+              <ul>
+                <li>Arquivos de chave e senha (.env e afins)</li>
+                <li>Pasta do Windows</li>
+                <li>Arquivos de Programas</li>
+                <li>ProgramData</li>
+                <li>Raiz dos discos (como C:\)</li>
+                <li>A pasta do próprio Gemino e das configurações dele</li>
+                <li>Terminal, PowerShell, Prompt de Comando, Regedit, executáveis e scripts</li>
+                <li>Pastas de rede</li>
+              </ul>
+            </fieldset>
+          )}
+          {settingsTab === 'sobre' && (<div><p className="jv-hint">Gemino por Rodrigo Gemino. Baseado no OpenUltron de Nitish, construído sobre o OpenJarvis e outros projetos abertos.</p><p className="jv-hint">G.E.M.I.N.O. — Gestor Eletrônico de Memória, Inteligência, Navegação e Organização.</p><p className="jv-hint">Versão de testes. O Gemino principal é gratuito: cada pessoa usa a própria chave.</p></div>)}
+            {settingsTab !== 'geral' && settingsTab !== 'sobre' && settingsTab !== 'permissoes' && (<p className="jv-hint">Esta aba entra na próxima etapa. Por enquanto, tudo continua na aba Geral.</p>)}
           </aside>
         </div>
       )}
