@@ -925,7 +925,7 @@ class Ears:
         if not owner_voice(audio):
             log.info("Ignored: not the owner's voice")
             return
-        if _LEARN.search(text):
+        if _LEARN.search(text) or __import__("re").search(r"\b(abre|abrir|abra|mostra|mostrar)\b.*\b(gemino|tela|janela)\b", text, __import__("re").I):
             open_hud()
         if self.app.mouth.echo(text):
             log.info("Ignored: Ultron's own voice")
