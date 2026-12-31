@@ -1639,7 +1639,7 @@ class UltronApp:
         self.set_state("idle")
         threading.Thread(target=self._events, daemon=True, name="ultron-events").start()
         threading.Thread(target=self.ears.run, daemon=True, name="ultron-ears").start()
-        self.mouth.say("Ultron online.")
+        self.mouth.say("Gemino online.")
 
     def run(self) -> None:
         import pystray

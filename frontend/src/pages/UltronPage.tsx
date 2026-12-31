@@ -1716,7 +1716,7 @@ export function UltronPage() {
     interrupt();
     stopEars();
     if (onWebPhone()) wakeSound(); // a typed question may be the first tap: its answer needs sound too
-    void respond(t);
+    if (/(gere|gerar|cria|crie|criar|faz|faca|desenha|desenhe).*(foto|imagem|arte|desenho|ilustra)/i.test(t)) { void (async () => { try { const r = await fetch(hub() + '/v1/ultron/imagem', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prompt: t }) }); const j = await r.json(); if (j.ok && j.imagem) { const fundo = document.createElement('div'); fundo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer'; const img = document.createElement('img'); img.src = j.imagem; img.style.cssText = 'max-width:92vw;max-height:92vh;border-radius:12px'; fundo.appendChild(img); fundo.onclick = () => fundo.remove(); document.body.appendChild(fundo); } } catch { /* segue sem imagem */ } })(); return; } void respond(t);
   };
   /** Open, start or delete a saved chat, and show it with its own context. */
   const showChat = (change: () => Chats) => {
@@ -1742,8 +1742,7 @@ export function UltronPage() {
     const t = draft.trim();
     if (!t || t.startsWith('/')) return; // "/" only filters the tool menu
     setDraft('');
-    setToolMenu(false);
-    ask(t);
+    setToolMenu(false); if (/(gere|gerar|cria|crie|criar|faz|faca|desenha|desenhe).*(foto|imagem|arte|desenho|ilustra)/i.test(t)) { void (async () => { try { const r = await fetch(hub() + '/v1/ultron/imagem', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prompt: t }) }); const j = await r.json(); if (j.ok && j.imagem) { const fundo = document.createElement('div'); fundo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer'; const img = document.createElement('img'); img.src = j.imagem; img.style.cssText = 'max-width:92vw;max-height:92vh;border-radius:12px'; fundo.appendChild(img); fundo.onclick = () => fundo.remove(); document.body.appendChild(fundo); } } catch { /* segue sem imagem */ } })(); return; } ask(t);
   };
   const savePhoneLink = (l: PhoneLink) => {
     setPhoneLink(l);

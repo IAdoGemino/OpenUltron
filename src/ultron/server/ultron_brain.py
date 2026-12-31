@@ -3064,9 +3064,18 @@ async def gerar_imagem(request: Request, body: _Imagem):
     _check(request, json_body=True)
     import httpx, base64
     from urllib.parse import quote
-    url = "https://image.pollinations.ai/prompt/" + quote(body.prompt) + "?width=1024&height=1024&nologo=true"
+    conta = _ler_chave("CF_ACCOUNT_ID")
+    chave = _ler_chave("CF_API_TOKEN")
     try:
         async with httpx.AsyncClient(timeout=180) as cliente:
+            if conta and chave:
+                url = "https://api.cloudflare.com/client/v4/accounts/" + conta + "/ai/run/@cf/black-forest-labs/flux-1-schnell"
+                resposta = await cliente.post(url, headers={"Authorization": "Bearer " + chave}, json={"prompt": body.prompt, "steps": 8})
+                if resposta.status_code == 200:
+                    imagem = (resposta.json().get("result") or {}).get("image")
+                    if imagem:
+                        return {"ok": True, "imagem": "data:image/jpeg;base64," + imagem}
+            url = "https://image.pollinations.ai/prompt/" + quote(body.prompt) + "?width=1024&height=1024&nologo=true&enhance=true"
             resposta = await cliente.get(url)
         if resposta.status_code != 200:
             return {"ok": False, "status": resposta.status_code, "erro": resposta.text[:200]}
