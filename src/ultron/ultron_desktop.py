@@ -899,7 +899,7 @@ class Ears:
             if not voiced and time.time() - start > 5:
                 self.app.set_state("idle")
                 if wake_word:
-                    self.app.mouth.say("Yes, sir?")
+                    self.app.mouth.say("Sim, senhor. Estou a disposicao.")
                     self.app.conversing = True
                 return
         audio = np.concatenate(frames).astype(np.float32) / 32768.0
@@ -919,14 +919,14 @@ class Ears:
         log.info("Heard: %s", text[:200])
         if not text or _HALLUCINATION.match(text):
             if wake_word:
-                self.app.mouth.say("Yes, sir?")
+                self.app.mouth.say("Sim, senhor. Estou a disposicao.")
                 self.app.conversing = True
             return
         if not owner_voice(audio):
             log.info("Ignored: not the owner's voice")
             return
         if _LEARN.search(text) or __import__("re").search(r"\b(abre|abrir|abra|mostra|mostrar)\b.*\b(gemino|tela|janela)\b", text, __import__("re").I):
-            open_hud()
+            open_hud(); self.app.mouth.say("Sim, senhor. Estou a disposicao."); return
         if self.app.mouth.echo(text):
             log.info("Ignored: Ultron's own voice")
             return
