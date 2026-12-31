@@ -80,12 +80,12 @@ _STOP = re.compile(
     r"^\W*(stop|wait|enough|quiet|shut up|cancel|ruko|bas|chup)\b\W*$", re.I
 )
 # ponytail: speech-to-text spellings of "Ultron"; add more here if it misses you.
-_ULTRON = r"(ultron|ultrons|iron ?tron|iron throne|ultran|ultrin|altron|alltron|all tron|ul tron|ultra on|ultraon|old ron|ultrón)"
+_ULTRON = r"(gemino|geminos|gêmino|gemini|gêmeo|gemeo|jemino|geminoo)"
 _WAKE_PREFIX = re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + _ULTRON + r"\b\W*", re.I)
 _WAKE_ANY = re.compile(
     r"\b" + _ULTRON + r"\b", re.I
 )  # detection: "Ultron" anywhere in the burst
-_STT_HINTS = "Ultron, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
+_STT_HINTS = "Gemino, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
 _VIRTUAL = re.compile(
     r"virtual|oculus|vad|stereo mix|sound mapper|hands-free|cable|voicemeeter", re.I
 )
@@ -317,7 +317,7 @@ def ensure_services() -> list[str]:
     port = _api_port()
     API = f"http://127.0.0.1:{port}"
     HUD_PORT = _pick_port(5173, _is_hud, "ULTRON_HUD_PORT")
-    HUD = f"http://localhost:{HUD_PORT}/ultron"
+    HUD = f"http://localhost:{HUD_PORT}/Gemino"
     if (port, HUD_PORT) != (8000, 5173):
         log.info(
             "Default ports are used by another app; Ultron uses API %d, HUD %d",
@@ -767,7 +767,7 @@ class Ears:
             audio,
             language="en",
             beam_size=1,
-            hotwords="Ultron",
+            hotwords="Gemino",
             without_timestamps=True,
         )
         heard = " ".join(seg.text for seg in segs)
@@ -977,7 +977,7 @@ def _hud_window() -> int:
         title, cls = ctypes.create_unicode_buffer(64), ctypes.create_unicode_buffer(64)
         user32.GetWindowTextW(hwnd, title, 64)
         user32.GetClassNameW(hwnd, cls, 64)
-        if title.value == "Ultron" and cls.value == "Chrome_WidgetWin_1":
+        if title.value.startswith("G") and cls.value == "Chrome_WidgetWin_1":
             found.append(hwnd)
         return True
 
@@ -1153,7 +1153,7 @@ def widget_label_font(size: int) -> tuple[str, int, str]:
     size is given in pixels instead (a negative size). At 96 DPI the 15 pt
     label is 20 px tall, and it keeps that share of the orb at any scale.
     """
-    return ("Segoe UI", -max(13, round(size * 0.16 * 96 / 72)), "bold")
+    return ("Cascadia Mono", -max(13, round(size * 0.105 * 96 / 72)), "bold")
 
 
 class Widget:
@@ -1207,10 +1207,10 @@ class Widget:
         font = widget_label_font(self.SIZE)
         ty = self.SIZE + self.LABEL_H // 2
         self.canvas.create_text(
-            self.SIZE // 2 + 1, ty + 1, text="ULTRON", fill="#1a0202", font=font
+            self.SIZE // 2 + 1, ty + 1, text="G·E·M·I·N·O", fill="#1a0202", font=font
         )
         self.canvas.create_text(
-            self.SIZE // 2, ty, text="ULTRON", fill="#ff3b2e", font=font
+            self.SIZE // 2, ty, text="G·E·M·I·N·O", fill="#2f9bff", font=font
         )
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         x, y = app.s.get("widget_pos") or (sw - self.SIZE - 24, sh - self.SIZE - 90)
@@ -1385,7 +1385,7 @@ class UltronApp:
         "none": "no brain (see desktop.log)",
     }
     TIPS = {
-        "idle": 'Ultron: say "Ultron"',
+        "idle": 'Gemino: diga "Gemino"',
         "follow": "Ultron: listening for your follow-up",
         "hearing": "Ultron: hearing you",
         "thinking": "Ultron: thinking",
@@ -1415,11 +1415,14 @@ class UltronApp:
     def _image(self, rgb):
         from PIL import Image, ImageDraw
 
-        img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.ellipse((4, 4, 60, 60), outline=rgb + (255,), width=6)
-        d.ellipse((22, 22, 42, 42), fill=rgb + (255,))
-        return img
+        try:
+            return Image.open(Path(__file__).resolve().parents[2] / 'frontend' / 'public' / 'gemino-logo-sem-fundo.png').convert('RGBA').resize((64, 64))
+        except Exception:
+            img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            d.ellipse((4, 4, 60, 60), outline=(47, 155, 255, 255), width=6)
+            d.ellipse((22, 22, 42, 42), fill=(212, 175, 55, 255))
+            return img
 
     def set_state(self, state: str) -> None:
         if state == self.state or self.icon is None:
