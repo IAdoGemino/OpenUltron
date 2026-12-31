@@ -49,7 +49,7 @@ KEYS = HOME_DIR / "cloud-keys.env"
 SETTINGS = HOME_DIR / "desktop.json"
 API = "http://127.0.0.1:8000"
 HUD_PORT = 5173  # ensure_services moves API/HUD to free ports if other apps hold these
-HUD = "http://localhost:5173/ultron"  # vite binds IPv6 localhost; 127.0.0.1 gives a network error
+HUD = "http://localhost:5173/Gemino"  # vite binds IPv6 localhost; 127.0.0.1 gives a network error
 SR = 16000
 CHUNK = 1280  # 80 ms, openWakeWord's frame size
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -160,7 +160,7 @@ def _is_ultron(port: int) -> bool:
 def _is_hud(port: int) -> bool:
     try:
         return (
-            "<title>Ultron</title>"
+            "G"
             in httpx.get(f"http://localhost:{port}/", timeout=2).text
         )
     except httpx.HTTPError:
@@ -1049,7 +1049,7 @@ def open_hud() -> threading.Thread | None:
                 ports = [int(env)] if env.isdigit() else range(5173, 5183)
                 port = next((p for p in ports if _is_hud(p)), None)
                 if port:
-                    url = f"http://localhost:{port}/ultron?app=1"  # app=1: the page can float
+                    url = f"http://localhost:{port}/Gemino?app=1"  # app=1: the page can float
                     break
                 time.sleep(1)
             if _focus_hud():
@@ -1251,7 +1251,7 @@ class Widget:
         if IS_WIN:  # Pilot (and its pill) is Windows-only for now
             self._pill_init(tk, sw)
         self.menu = tk.Menu(self.win, tearoff=0)
-        self.menu.add_command(label="Open Ultron", command=open_hud)
+        self.menu.add_command(label="Abrir o Gemino", command=open_hud)
         self.menu.add_command(label="Hide this widget", command=app.toggle_widget)
         for ev, fn in (
             ("<ButtonPress-1>", self._down),
@@ -1535,51 +1535,51 @@ class UltronApp:
             for n in list_mics()
         ]
         return pystray.Menu(
-            Item("Open Ultron", lambda *_: open_hud(), default=True),
+            Item("Abrir o Gemino", lambda *_: open_hud(), default=True),
             Item(
-                "Floating widget",
+                "Orbe flutuante",
                 lambda *_: self.toggle_widget(),
                 checked=lambda _i: self.s.get("widget", True),
             ),
             Item(
-                'Listening ("Ultron")',
+                'Ouvindo ("Gemino")',
                 self._toggle("listening"),
                 checked=lambda _i: self.s["listening"],
             ),
             Item(
-                "Private voice (offline, robotic)",
+                "Voz privada (sem internet, robótica)",
                 self._toggle("private_voice"),
                 checked=lambda _i: self.s["private_voice"],
             ),
             Item(
-                lambda _i: f"Brain: {self.MODES.get(self.mode, 'checking…')}",
+                lambda _i: f"Cérebro: {self.MODES.get(self.mode, 'verificando…')}",
                 lambda *_: None,
                 enabled=False,
             ),
-            Item("Microphone", pystray.Menu(*mics)),
+            Item("Microfone", pystray.Menu(*mics)),
             Item(
-                "Start with Windows" if IS_WIN else "Start at login",
+                "Abrir junto com o Windows" if IS_WIN else "Abrir ao entrar",
                 lambda *_: set_autostart(not autostart_on()),
                 checked=lambda _i: autostart_on(),
             ),
             Item(
-                "Start Ollama with Ultron",
+                "Abrir o Ollama junto com o Gemino",
                 lambda *_: self._toggle_ollama(),
                 checked=lambda _i: bool(self.s.get("ollama_autostart", False)),
             ),
             Item(
-                "Pilot mode (I drive the PC)",
+                "Modo piloto (eu controlo o PC)",
                 lambda *_: self._set_pilot(not self.pilot),
                 checked=lambda _i: bool(self.pilot),
             ),
             pystray.Menu.SEPARATOR,
             Item(
-                "Support Ultron",
+                "Apoiar o projeto original",
                 lambda *_: webbrowser.open(
                     "https://github.com/codeWithNitish01/OpenUltron#support-ultron"
                 ),
             ),
-            Item("Quit Ultron", self.quit),
+            Item("Sair do Gemino", self.quit),
         )
 
     def _toggle_ollama(self) -> None:
