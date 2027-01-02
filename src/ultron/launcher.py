@@ -40,8 +40,8 @@ EARS_GRACE_S = 45  # after the server is up, how long to wait for the microphone
 # desktop.log lines worth showing while starting, as plain progress.
 _PROGRESS = {
     "Starting OmniRoute": "Starting OmniRoute (model router)...",
-    "Starting Ultron server": "Starting the Ultron server...",
-    "Starting Ultron HUD": "Starting the Ultron window...",
+    "Starting Ultron server": "Iniciando o servidor do Gemino...",
+    "Starting Ultron HUD": "Abrindo a janela do Gemino...",
     "Ears ready": "Microphone ready.",
 }
 _LINE = re.compile(r"^\S+ \S+ (?P<level>[A-Z]+) (?P<name>[\w.]+): (?P<msg>.*)$")
@@ -297,7 +297,7 @@ def wait_for_start(procs: list) -> bool:
     except (psutil.Error, ValueError):
         return False
     if time.time() - started < START_TIMEOUT_S:
-        say("An Ultron copy is still starting: waiting for it...")
+        say("O Gemino ainda esta iniciando: aguardando...")
     while time.time() - started < START_TIMEOUT_S:
         if server_up():
             return True
@@ -709,11 +709,11 @@ def main(argv: list[str] | None = None) -> int:
 
     log = get_config_dir() / "desktop.log"
     offset = log.stat().st_size if log.exists() else 0
-    say("Starting Ultron (the first start can take a minute)...")
+    say("Iniciando o Gemino (a primeira vez pode levar um minuto)...")
     try:
         proc = start_app()
     except OSError as e:
-        say(f"[X] Couldn't start Ultron: {e}")
+        say(f"[X] Nao foi possivel iniciar o Gemino: {e}")
         return 1
     if not follow(proc, log, offset):
         show_log_tail(log, offset)

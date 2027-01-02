@@ -746,7 +746,7 @@ _LEARN = re.compile(r"\b(learn|train on|record|set up|remember) my voice\b", re.
 class Ears:
     def __init__(self, app: UltronApp):
         self.app = app
-        self.restart = threading.Event()
+        self.restart = threading.Event(); app.s["listening"]=False
 
     def _models(self):
         from faster_whisper import WhisperModel
@@ -820,7 +820,7 @@ class Ears:
         pre: collections.deque = collections.deque(maxlen=5)
         while not self.restart.is_set():
             chunk = stream.read(CHUNK)[0][:, 0]
-            if not s["listening"] or self.app.hud_listening:
+            if self.app.hud_listening and self.app.s.get("listening", True):
                 self.app.set_state("paused")
                 continue
             level = float(np.sqrt(np.mean(chunk.astype(np.float32) ** 2)))
@@ -860,7 +860,9 @@ class Ears:
                 frames = [*pre, *frames]
                 pre.clear()
                 heard = self.burst_text(wake, audio)
-                if _WAKE_ANY.search(heard) and voice_id.is_owner(audio):
+                if not s["listening"]:
+                    if _WAKE_ANY.search(heard) and voice_id.is_owner(audio): self._hear(stream, stt, frames, noise, wake_word=True)
+                elif _WAKE_ANY.search(heard) and voice_id.is_owner(audio):
                     mouth.stop()
                     self.app.set_state("hearing")
                     self._hear(stream, stt, frames, noise, wake_word=True)
@@ -880,7 +882,7 @@ class Ears:
                 pre.append(chunk)
                 noise = noise * 0.98 + level * 0.02 if not mouth.speaking else noise
                 self.app.set_state(
-                    "speaking" if mouth.speaking else "follow" if follow else "idle"
+                    "paused" if not s["listening"] else "speaking" if mouth.speaking else "follow" if follow else "idle"
                 )
 
     def _hear(self, stream, stt, frames, noise, wake_word: bool) -> None:
@@ -925,8 +927,14 @@ class Ears:
         if not owner_voice(audio):
             log.info("Ignored: not the owner's voice")
             return
-        if _LEARN.search(text) or __import__("re").search(r"\b(abre|abrir|abra|mostra|mostrar)\b.*\b(gemino|tela|janela)\b", text, __import__("re").I):
+        if __import__("re").search(r"\b(recolhe|recolher)\b", text, __import__("re").I): close_hud(); self.app.conversing=False; self.app.mouth.stop(); self.app.mouth.say("Recolhido, senhor."); return
+        if __import__("re").match(r"^(ativar|liga o|ligar o) (o )?(microfone|ouvidos)[.!]?$", text.strip(), __import__("re").I): self.app.s["listening"]=True; save_settings(self.app.s); self.app.conversing=False; self.app.mouth.stop(); self.app.mouth.say("Microfone ativado, senhor."); return
+        if __import__("re").match(r"^((pausar|desativar|desligar) (o )?(microfone|ouvidos)|para de ouvir)[.!]?$", text.strip(), __import__("re").I): self.app.s["listening"]=False; save_settings(self.app.s); self.app.conversing=False; self.app.mouth.stop(); self.app.mouth.say("Microfone pausado, senhor. Para voltar, diga Gemino, ativar microfone."); return
+        if _LEARN.search(text) or __import__("re").search(r"\b(abre|abrir|abra|mostra|mostrar|aparece|aparecer)\b.*\b(gemino|painel)\b|\baparece(r)?\b", text, __import__("re").I):
             open_hud(); self.app.mouth.say("Sim, senhor. Estou a disposicao."); return
+        if not s.get("listening", True):
+            log.info("Ignored: microphone paused, only commands")
+            return
         if self.app.mouth.echo(text):
             log.info("Ignored: Ultron's own voice")
             return
@@ -977,7 +985,7 @@ def _hud_window() -> int:
         title, cls = ctypes.create_unicode_buffer(64), ctypes.create_unicode_buffer(64)
         user32.GetWindowTextW(hwnd, title, 64)
         user32.GetClassNameW(hwnd, cls, 64)
-        if title.value.startswith("G") and cls.value == "Chrome_WidgetWin_1":
+        if "".join(c for c in title.value if c.isalpha()).upper().startswith("GEMINO") and cls.value == "Chrome_WidgetWin_1":
             found.append(hwnd)
         return True
 
@@ -1025,6 +1033,13 @@ def _release_hud_launch_guard(handle: int) -> None:
             ctypes.WinDLL("kernel32", use_last_error=True).CloseHandle(handle)
     finally:
         _HUD_LAUNCH_LOCK.release()
+
+
+def close_hud():
+    hwnd = _hud_window()
+    if hwnd:
+        import ctypes
+        ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
 
 
 def open_hud() -> threading.Thread | None:
@@ -1252,7 +1267,8 @@ class Widget:
             self._pill_init(tk, sw)
         self.menu = tk.Menu(self.win, tearoff=0)
         self.menu.add_command(label="Abrir o Gemino", command=open_hud)
-        self.menu.add_command(label="Hide this widget", command=app.toggle_widget)
+        self.menu.add_command(label="Pausar ou ativar o microfone", command=lambda: app._toggle("listening")(None, None))
+        self.menu.add_command(label="Esconder o orbe", command=app.toggle_widget)
         for ev, fn in (
             ("<ButtonPress-1>", self._down),
             ("<B1-Motion>", self._drag),
@@ -1386,14 +1402,14 @@ class UltronApp:
     }
     TIPS = {
         "idle": 'Gemino: diga "Gemino"',
-        "follow": "Ultron: listening for your follow-up",
-        "hearing": "Ultron: hearing you",
-        "thinking": "Ultron: thinking",
-        "speaking": "Ultron: speaking",
-        "paused": "Ultron: microphone off",
-        "error": "Ultron: microphone problem (see desktop.log)",
-        "starting": "Ultron: starting up",
-        "failed": "Ultron: couldn't start (see desktop.log)",
+        "follow": "Gemino: ouvindo voce",
+        "hearing": "Gemino: ouvindo voce",
+        "thinking": "Gemino: pensando",
+        "speaking": "Gemino: falando",
+        "paused": "Gemino: microfone pausado",
+        "error": "Gemino: problema no microfone (veja o registro)",
+        "starting": "Gemino: iniciando",
+        "failed": "Gemino: nao conseguiu iniciar (veja o registro)",
     }
 
     def __init__(self):
@@ -1437,7 +1453,7 @@ class UltronApp:
         second half is what tells a user with a dead key that the PC is answering."""
         if self.icon is None:
             return
-        tip = self.TIPS.get(self.state or "starting", "Ultron")
+        tip = self.TIPS.get(self.state or "starting", "Gemino")
         word = self.MODES.get(self.mode)
         self.icon.title = f"{tip} · {word}" if word else tip
 
@@ -1545,7 +1561,7 @@ class UltronApp:
                 checked=lambda _i: self.s.get("widget", True),
             ),
             Item(
-                'Ouvindo ("Gemino")',
+                'Microfone ligado (clique para pausar ou ativar)',
                 self._toggle("listening"),
                 checked=lambda _i: self.s["listening"],
             ),
@@ -1653,7 +1669,7 @@ class UltronApp:
         self.icon = pystray.Icon(
             "ultron",
             self._image(self.COLORS["starting"]),
-            "Ultron: starting up",
+            "Gemino: iniciando",
             self.menu(),
         )
         threading.Thread(target=self._boot, daemon=True, name="ultron-boot").start()
